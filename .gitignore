@@ -1,0 +1,3 @@
+config/local.php
+bin/tailwindcss
+.DS_Store

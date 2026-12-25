@@ -1,0 +1,95 @@
+@import "tailwindcss" source(none);
+@source "../../views";
+@source "../../src";
+@source "../../public/assets/js";
+
+/* LINE Seed Sans TH has no 600 weight, so semibold text uses its Bold. */
+@font-face { font-family: "LINE Seed Sans TH"; font-weight: 400; font-display: swap; src: url("/assets/fonts/line-seed-sans-th-thai-400.woff2") format("woff2"); unicode-range: U+0E01-0E3A, U+0E3F-0E5B, U+200B-200D, U+25CC; }
+@font-face { font-family: "LINE Seed Sans TH"; font-weight: 400; font-display: swap; src: url("/assets/fonts/line-seed-sans-th-latin-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026; }
+@font-face { font-family: "LINE Seed Sans TH"; font-weight: 600 700; font-display: swap; src: url("/assets/fonts/line-seed-sans-th-thai-700.woff2") format("woff2"); unicode-range: U+0E01-0E3A, U+0E3F-0E5B, U+200B-200D, U+25CC; }
+@font-face { font-family: "LINE Seed Sans TH"; font-weight: 600 700; font-display: swap; src: url("/assets/fonts/line-seed-sans-th-latin-700.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026; }
+@font-face { font-family: "Noto Sans Thai"; font-weight: 100 900; font-display: swap; src: url("/assets/fonts/noto-sans-thai-thai-wght-normal.woff2") format("woff2"); unicode-range: U+0E01-0E3A, U+0E3F-0E5B, U+200B-200D, U+25CC; }
+@font-face { font-family: "Noto Sans Thai"; font-weight: 100 900; font-display: swap; src: url("/assets/fonts/noto-sans-thai-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026; }
+@font-face { font-family: "Manrope"; font-weight: 200 800; font-display: swap; src: url("/assets/fonts/manrope-latin-wght-normal.woff2") format("woff2"); }
+
+/* Token names match the Figma variables: color/brand/primary is --color-brand-primary. */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-brand-primary: #b5362d;
+  --color-brand-primary-hover: #962a23;
+  --color-brand-primary-pressed: #7d221c;
+  --color-brand-primary-soft: #f8e9e6;
+  --color-bg-page: #f7f5f0;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #efece6;
+  --color-bg-inverse: #22211f;
+  --color-text-primary: #22211f;
+  --color-text-secondary: #787570;
+  --color-text-secondary-strong: #6b6862;
+  --color-text-on-brand: #ffffff;
+  --color-text-disabled: #8f8b84;
+  --color-border-default: #e5e0d8;
+  --color-border-control: #8f8b84;
+  --color-border-focus: #22211f;
+  --color-status-success: #287a50;
+  --color-status-error: #b42318;
+
+  --font-sans: "LINE Seed Sans TH", "Noto Sans Thai", sans-serif;
+  --font-latin: "Manrope", "LINE Seed Sans TH", "Noto Sans Thai", sans-serif;
+
+  --text-*: initial;
+  --text-display: 3.5rem;
+  --text-display--line-height: 4.75rem;
+  --text-h1: 2.5rem;
+  --text-h1--line-height: 3.5rem;
+  --text-h2: 2rem;
+  --text-h2--line-height: 2.875rem;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 2.25rem;
+  --text-h4: 1.25rem;
+  --text-h4--line-height: 1.875rem;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 2rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.75rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.25rem;
+  --text-button: 0.9375rem;
+  --text-button--line-height: 1.5rem;
+
+  --radius-small: 4px;
+  --radius-standard: 6px;
+  --radius-large: 8px;
+  --container-content: 80rem;
+  --shadow-overlay: 0 8px 24px rgb(34 33 31 / 0.1);
+  --default-transition-duration: 200ms;
+}
+
+@layer base {
+  :focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+  p, h1, h2, h3 { text-wrap: pretty; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .btn { @apply inline-flex h-12 items-center justify-center gap-2 rounded-standard border border-transparent px-6 text-button font-semibold whitespace-nowrap transition-colors; }
+  .btn-primary { @apply bg-brand-primary text-text-on-brand hover:bg-brand-primary-hover active:bg-brand-primary-pressed; }
+  .btn-outline { @apply border-border-control text-text-primary hover:border-brand-primary hover:text-brand-primary active:border-brand-primary-pressed active:bg-brand-primary-soft active:text-brand-primary-pressed; }
+  .btn-outline:disabled { @apply border-border-default bg-transparent text-text-disabled; }
+  .btn-outline.is-added { @apply border-status-success text-status-success; }
+  .btn-text { @apply px-0 text-text-primary hover:text-brand-primary active:text-brand-primary-pressed; }
+  .btn-sm { @apply h-10 px-4; }
+  .field { @apply h-12 rounded-standard border border-border-control bg-bg-surface text-body text-text-primary transition-colors placeholder:text-text-secondary hover:border-text-primary; }
+
+  .wordmark { @apply inline-block font-latin font-bold; letter-spacing: -0.03em; line-height: 1.25; }
+  .wordmark-accent { position: relative; }
+  /* Vermilion square over the dot of the last letter, positioned from the Figma mark. */
+  .wordmark-accent::after { content: ""; position: absolute; left: calc(50% + 0.015em); top: 0.342em; width: 0.13em; height: 0.128em; translate: -50% 0; background: var(--color-brand-primary); }
+}
