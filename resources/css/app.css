@@ -12,7 +12,8 @@
 @font-face { font-family: "Noto Sans Thai"; font-weight: 100 900; font-display: swap; src: url("/assets/fonts/noto-sans-thai-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026; }
 @font-face { font-family: "Manrope"; font-weight: 200 800; font-display: swap; src: url("/assets/fonts/manrope-latin-wght-normal.woff2") format("woff2"); }
 
-/* Token names match the Figma variables: color/brand/primary is --color-brand-primary. */
+/* Token names match the Figma variables: color/brand/primary is --color-brand-primary.
+   bg-page and bg-subtle are lighter here than in Figma. */
 @theme {
   --color-*: initial;
   --color-transparent: transparent;
@@ -20,9 +21,9 @@
   --color-brand-primary-hover: #962a23;
   --color-brand-primary-pressed: #7d221c;
   --color-brand-primary-soft: #f8e9e6;
-  --color-bg-page: #f7f5f0;
+  --color-bg-page: #fcfbf9;
   --color-bg-surface: #ffffff;
-  --color-bg-subtle: #efece6;
+  --color-bg-subtle: #f5f3ef;
   --color-bg-inverse: #22211f;
   --color-text-primary: #22211f;
   --color-text-secondary: #787570;
@@ -69,6 +70,7 @@
 }
 
 @layer base {
+  html { scroll-padding-top: 7rem; }
   :focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
   p, h1, h2, h3 { text-wrap: pretty; }
   button { cursor: pointer; }
@@ -79,14 +81,17 @@
 }
 
 @layer components {
-  .btn { @apply inline-flex h-12 items-center justify-center gap-2 rounded-standard border border-transparent px-6 text-button font-semibold whitespace-nowrap transition-colors; }
+  .btn { @apply inline-flex h-12 items-center justify-center gap-2 rounded-standard border border-transparent px-6 text-button whitespace-nowrap transition-colors; }
   .btn-primary { @apply bg-brand-primary text-text-on-brand hover:bg-brand-primary-hover active:bg-brand-primary-pressed; }
-  .btn-outline { @apply border-border-control text-text-primary hover:border-brand-primary hover:text-brand-primary active:border-brand-primary-pressed active:bg-brand-primary-soft active:text-brand-primary-pressed; }
-  .btn-outline:disabled { @apply border-border-default bg-transparent text-text-disabled; }
-  .btn-outline.is-added { @apply border-status-success text-status-success; }
-  .btn-text { @apply px-0 text-text-primary hover:text-brand-primary active:text-brand-primary-pressed; }
-  .btn-sm { @apply h-10 px-4; }
-  .field { @apply h-12 rounded-standard border border-border-control bg-bg-surface text-body text-text-primary transition-colors placeholder:text-text-secondary hover:border-text-primary; }
+  .btn-outline { @apply border-border-control text-text-primary hover:border-text-primary active:bg-bg-subtle; }
+  .btn-icon { @apply size-11 border-border-default bg-bg-surface p-0 hover:bg-bg-inverse hover:text-text-on-brand; }
+  .is-added, .is-added:hover { @apply border-status-success bg-bg-surface text-status-success; }
+  .btn-text { @apply px-0 text-text-primary; }
+  .link { @apply underline-offset-4 hover:underline; }
+  .field { @apply h-12 border-b border-border-control bg-transparent text-body text-text-primary transition-colors placeholder:text-text-secondary hover:border-text-primary; }
+  .field[aria-invalid="true"] { @apply border-status-error; }
+  /* Underlined fields show focus as a thicker, darker line instead of the box used elsewhere. */
+  .field:focus-visible { @apply border-border-focus outline-none; box-shadow: 0 1px 0 var(--color-border-focus); }
 
   .wordmark { @apply inline-block font-latin font-bold; letter-spacing: -0.03em; line-height: 1.25; }
   .wordmark-accent { position: relative; }

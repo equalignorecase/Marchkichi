@@ -7,6 +7,7 @@ require "$root/src/helpers.php";
 require "$root/src/Database.php";
 require "$root/src/MenuRepository.php";
 require "$root/src/Cart.php";
+require "$root/src/Auth.php";
 
 ini_set('display_errors', '0');
 session_name('marchkichi_session');
@@ -24,7 +25,9 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $upcoming = [
     '/track' => 'ติดตามออเดอร์',
     '/cart' => 'ตะกร้าสินค้า',
-    '/login' => 'เข้าสู่ระบบ',
+    '/register' => 'สมัครสมาชิก',
+    '/account' => 'บัญชีของฉัน',
+    '/addresses' => 'ที่อยู่จัดส่ง',
     '/orders' => 'ประวัติการสั่งอาหาร',
     '/privacy' => 'นโยบายความเป็นส่วนตัว',
     '/terms' => 'เงื่อนไขการใช้งาน',
@@ -33,6 +36,14 @@ $upcoming = [
 try {
     if ($path === '/cart/items') {
         require "$root/src/add-to-cart.php";
+    } elseif ($path === '/login' && in_array($method, ['GET', 'HEAD', 'POST'], true)) {
+        require "$root/src/login-page.php";
+    } elseif ($path === '/logout' && $method === 'POST') {
+        if (csrf_valid()) {
+            Auth::logout();
+            $_SESSION['flash'] = ['ok' => true, 'message' => 'ออกจากระบบแล้ว'];
+        }
+        header('Location: /', true, 303);
     } elseif ($method !== 'GET' && $method !== 'HEAD') {
         header('Allow: GET, HEAD');
         render('message', ['heading' => 'ไม่รองรับคำขอนี้', 'body' => 'กรุณากลับไปหน้าแรกแล้วลองอีกครั้ง'], 405);
@@ -66,9 +77,9 @@ try {
     render('message', [
         'title' => 'โหลดข้อมูลไม่สำเร็จ | Marchkichi',
         'icon' => 'circle-alert',
-        'heading' => 'โหลดเมนูไม่สำเร็จ',
+        'heading' => $path === '/login' ? 'เข้าสู่ระบบไม่ได้ในขณะนี้' : 'โหลดเมนูไม่สำเร็จ',
         'body' => 'ระบบขัดข้องชั่วคราว กรุณาลองอีกครั้ง',
         'actionLabel' => 'ลองอีกครั้ง',
-        'actionUrl' => $method === 'GET' ? ($_SERVER['REQUEST_URI'] ?? '/') : '/menu',
+        'actionUrl' => $method === 'GET' ? ($_SERVER['REQUEST_URI'] ?? '/') : ($path === '/login' ? '/login' : '/menu'),
     ], 500);
 }

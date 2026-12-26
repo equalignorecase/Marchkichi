@@ -24,3 +24,21 @@ CREATE TABLE IF NOT EXISTS menu_items (
     CONSTRAINT chk_menu_items_price CHECK (price >= 0),
     INDEX idx_menu_items_category (category_id, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS users (
+    id             INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name           VARCHAR(150) NOT NULL,
+    -- Emails are ASCII and compared without case, so one address cannot have two accounts.
+    email          VARCHAR(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL UNIQUE,
+    phone          VARCHAR(20)  NULL,
+    password_hash  VARCHAR(255) NOT NULL,
+    created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- Failed logins only, used to slow down password guessing.
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    attempt_key   CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    attempted_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_login_attempts_key (attempt_key, attempted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

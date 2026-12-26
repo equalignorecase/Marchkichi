@@ -56,6 +56,22 @@ function csrf_token(): string
     return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 }
 
+function csrf_valid(): bool
+{
+    $token = $_POST['csrf'] ?? '';
+
+    return is_string($token) && hash_equals(csrf_token(), $token);
+}
+
+/**
+ * Returns the value only when it is a path on this site, so a link or form cannot redirect elsewhere.
+ * Control characters are refused because browsers drop them, which can turn "/<tab>/host" into "//host".
+ */
+function local_path(mixed $value, string $default): string
+{
+    return is_string($value) && preg_match('~^/(?![/\\\\])[^\x00-\x1F\x7F]*$~D', $value) === 1 ? $value : $default;
+}
+
 /** Menu URL without default or empty parameters. */
 function menu_url(array $params = []): string
 {

@@ -1,5 +1,6 @@
 <?php
-/** @var string $title @var string $active @var string $content */
+/** @var string $title @var string $active @var string $content @var bool $bare Page without header and footer. */
+$bare ??= false;
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 ?>
@@ -10,7 +11,7 @@ unset($_SESSION['flash']);
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?></title>
     <meta name="description" content="สั่งอาหารญี่ปุ่นจาก Marchkichi ส่งตรงถึงหน้าบ้านคุณ">
-    <meta name="theme-color" content="#f7f5f0">
+    <meta name="theme-color" content="#fcfbf9">
     <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/assets/fonts/line-seed-sans-th-thai-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/line-seed-sans-th-thai-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,9 +20,9 @@ unset($_SESSION['flash']);
 </head>
 <body class="min-h-dvh bg-bg-page font-sans text-body text-text-primary antialiased">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-bg-surface focus:px-4 focus:py-2">ข้ามไปยังเนื้อหา</a>
-    <?php view('partials/header', ['active' => $active]) ?>
+    <?php if (!$bare) view('partials/header', ['active' => $active]) ?>
     <main id="main"><?= $content ?></main>
-    <?php view('partials/footer') ?>
+    <?php if (!$bare) view('partials/footer') ?>
 
     <div data-toast role="status" aria-live="polite" class="pointer-events-none fixed inset-x-4 bottom-8 z-10 flex justify-center">
         <?php if ($flash): ?>

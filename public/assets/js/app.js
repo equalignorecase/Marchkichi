@@ -62,3 +62,37 @@ function focusSearch() {
 }
 focusSearch();
 window.addEventListener('hashchange', focusSearch);
+
+const header = document.querySelector('[data-header]');
+if (header) {
+  const markScrolled = () => header.toggleAttribute('data-scrolled', window.scrollY > 0);
+  markScrolled();
+  window.addEventListener('scroll', markScrolled, { passive: true });
+}
+
+const passwordToggle = document.querySelector('[data-password-toggle]');
+if (passwordToggle) {
+  const input = document.getElementById(passwordToggle.getAttribute('aria-controls'));
+  const show = (on) => {
+    input.type = on ? 'text' : 'password';
+    passwordToggle.setAttribute('aria-pressed', String(on));
+    passwordToggle.querySelector('[data-show]').hidden = on;
+    passwordToggle.querySelector('[data-hide]').hidden = !on;
+  };
+  passwordToggle.hidden = false;
+  passwordToggle.addEventListener('click', () => show(input.type === 'password'));
+  // Submit as a password field so the browser does not save the text as ordinary form history.
+  input.form.addEventListener('submit', () => show(false));
+}
+
+const menu = document.querySelector('[data-menu]');
+if (menu) {
+  document.addEventListener('click', (event) => {
+    if (!menu.contains(event.target)) menu.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !menu.open) return;
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  });
+}

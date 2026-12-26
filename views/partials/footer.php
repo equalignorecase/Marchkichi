@@ -13,11 +13,11 @@ $columns = [
                 <p class="mt-4 text-text-secondary-strong">รสชาติญี่ปุ่นที่คุณคิดถึง</p>
             </div>
             <?php foreach ($columns as $heading => $links): ?>
-                <div class="w-52">
+                <div class="w-52 lg:w-44 xl:w-52">
                     <h2 class="font-semibold"><?= e($heading) ?></h2>
                     <ul class="mt-4 space-y-4">
                         <?php foreach ($links as $url => $label): ?>
-                            <li><?php if (is_string($url)): ?><a href="<?= e($url) ?>" class="transition-colors hover:text-brand-primary"><?= e($label) ?></a><?php else: ?><span class="text-text-secondary-strong"><?= e($label) ?></span><?php endif ?></li>
+                            <li><?php if (is_string($url)): ?><a href="<?= e($url) ?>" class="link"><?= e($label) ?></a><?php else: ?><span class="text-text-secondary-strong"><?= e($label) ?></span><?php endif ?></li>
                         <?php endforeach ?>
                     </ul>
                 </div>

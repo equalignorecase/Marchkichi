@@ -15,12 +15,7 @@ $respond = static function (int $status, string $message) use ($wantsJson): void
         return;
     }
     $_SESSION['flash'] = ['ok' => $status < 400, 'message' => $message];
-    // Only local paths are allowed, so the form cannot redirect to another site.
-    $returnTo = is_string($_POST['return_to'] ?? null) ? $_POST['return_to'] : '/menu';
-    if (!preg_match('~^/(?![/\\\\])[^\r\n]*$~', $returnTo)) {
-        $returnTo = '/menu';
-    }
-    header("Location: $returnTo", true, 303);
+    header('Location: ' . local_path($_POST['return_to'] ?? null, '/menu'), true, 303);
 };
 
 if ($method !== 'POST') {
@@ -30,8 +25,7 @@ if ($method !== 'POST') {
     return;
 }
 
-$token = $_POST['csrf'] ?? '';
-if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
+if (!csrf_valid()) {
     $respond(403, 'หน้านี้หมดอายุแล้ว กรุณารีเฟรชแล้วลองอีกครั้ง');
 
     return;

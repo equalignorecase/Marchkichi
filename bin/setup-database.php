@@ -36,11 +36,13 @@ foreach (['schema.sql', 'seed.sql'] as $file) {
     $pdo->exec((string) file_get_contents("$root/database/$file"));
 }
 
-// The website only reads the menu. Extend these grants when orders and accounts are added.
+// The website reads everything, adds accounts, and records failed logins. Extend these grants when orders are added.
 foreach (['localhost', '127.0.0.1'] as $from) {
     $pdo->exec("CREATE USER IF NOT EXISTS '$user'@'$from'");
     $pdo->exec("ALTER USER '$user'@'$from' IDENTIFIED BY " . $pdo->quote($password));
     $pdo->exec("GRANT SELECT ON `$database`.* TO '$user'@'$from'");
+    $pdo->exec("GRANT INSERT ON `$database`.users TO '$user'@'$from'");
+    $pdo->exec("GRANT INSERT, DELETE ON `$database`.login_attempts TO '$user'@'$from'");
 }
 
 $config = ['db' => [
