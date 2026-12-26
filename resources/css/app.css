@@ -85,7 +85,7 @@
   .is-added { @apply text-status-success; }
   .btn-text { @apply px-0 text-text-primary; }
   .link { @apply underline-offset-4 hover:underline; }
-  .field { @apply h-12 border-b border-border-control bg-transparent text-body text-text-primary transition-colors placeholder:text-text-secondary hover:border-text-primary; }
+  .field { @apply h-12 border-b border-border-control bg-transparent text-body text-text-primary transition-colors placeholder:text-text-secondary-strong hover:border-text-primary; }
   .field[aria-invalid="true"] { @apply border-status-error; }
   /* Underlined fields show focus as a thicker, darker line instead of the box used elsewhere. */
   .field:focus-visible { @apply border-border-focus outline-none; box-shadow: 0 1px 0 var(--color-border-focus); }

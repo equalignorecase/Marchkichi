@@ -15,7 +15,7 @@ $firstError = array_key_first(array_intersect_key(array_column($fields, 'id', 'i
     <div class="flex items-center justify-center px-6 py-16">
         <div class="w-full max-w-100">
             <a href="/" aria-label="Marchkichi หน้าแรก" class="inline-flex min-h-11 items-center"><?php view('partials/wordmark') ?></a>
-            <h1 class="mt-10 text-h2 font-semibold">สมัครสมาชิก</h1>
+            <h1 class="mt-10 text-h2">สมัครสมาชิก</h1>
 
             <?php if ($formError !== null): ?>
                 <p role="alert" class="mt-6 flex items-start gap-2 text-status-error"><span class="mt-1"><?= icon('circle-alert') ?></span><?= e($formError) ?></p>

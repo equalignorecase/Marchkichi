@@ -6,7 +6,7 @@
     <div class="absolute inset-x-0 top-full border-b border-border-default bg-bg-page pt-2 pb-4 shadow-overlay">
         <nav aria-label="เมนูหลัก">
             <?php foreach ($links as $key => [$url, $label]): $on = $active === $key ?>
-                <a href="<?= e($url) ?>" <?= $on ? 'aria-current="page"' : '' ?> class="flex h-12 items-center px-6 -outline-offset-2 hover:bg-bg-subtle <?= $on ? 'text-brand-primary' : '' ?>"><?= e($label) ?></a>
+                <a href="<?= e($url) ?>" <?= $on ? 'aria-current="page"' : '' ?> class="flex h-12 items-center px-6 -outline-offset-2 hover:bg-bg-subtle <?= $on ? 'underline decoration-1 underline-offset-8' : '' ?>"><?= e($label) ?></a>
             <?php endforeach ?>
         </nav>
         <?php if ($user === null): ?>

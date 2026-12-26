@@ -18,10 +18,10 @@ unset($_SESSION['flash']);
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
     <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 </head>
-<body class="min-h-dvh bg-bg-page font-sans text-body text-text-primary antialiased">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-bg-surface focus:px-4 focus:py-2">ข้ามไปยังเนื้อหา</a>
+<body class="flex min-h-dvh flex-col bg-bg-page font-sans text-body text-text-primary antialiased">
+    <a href="#main" class="absolute top-0 left-0 z-20 -translate-y-full bg-bg-surface px-4 py-2 focus:translate-y-0">ข้ามไปยังเนื้อหา</a>
     <?php if (!$bare) view('partials/header', ['active' => $active]) ?>
-    <main id="main"><?= $content ?></main>
+    <main id="main" class="flex-1"><?= $content ?></main>
     <?php if (!$bare) view('partials/footer') ?>
 
     <div data-toast role="status" aria-live="polite" class="pointer-events-none fixed inset-x-4 bottom-8 z-10 flex justify-center">

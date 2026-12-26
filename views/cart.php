@@ -14,14 +14,14 @@
     <?php else: ?>
         <section class="px-6 pt-8 pb-20 lg:px-20 lg:pt-16 lg:pb-24">
             <div class="mx-auto max-w-content">
-                <h1 class="text-h2 font-semibold">ตะกร้าสินค้า</h1>
+                <h1 class="text-h2">ตะกร้าสินค้า</h1>
                 <div class="mt-4 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-20">
                     <ul class="lg:border-t lg:border-border-default">
                         <?php foreach ($lines as $line) view('partials/cart-line', $line) ?>
                     </ul>
 
                     <section aria-labelledby="summary-heading" class="mt-10 lg:sticky lg:top-28 lg:mt-0">
-                        <h2 id="summary-heading" class="text-h3 font-semibold">สรุปคำสั่งซื้อ</h2>
+                        <h2 id="summary-heading" class="text-h3">สรุปคำสั่งซื้อ</h2>
                         <dl class="mt-4 space-y-2">
                             <div class="flex justify-between gap-4"><dt class="text-text-secondary-strong">ค่าอาหาร</dt><dd><?= e(baht($subtotal)) ?></dd></div>
                             <?php // The restaurant has not set a delivery fee yet. Show the amount here and add it to the total when it does. ?>

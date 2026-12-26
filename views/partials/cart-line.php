@@ -11,7 +11,8 @@ $available = (bool) $item['is_available'];
             <h2 class="min-w-0 font-semibold"><?= e($name) ?></h2>
             <?php if ($available): ?><p class="font-semibold"><span class="sr-only">รวม </span><?= e(baht($total)) ?></p><?php endif ?>
         </div>
-        <p class="text-text-secondary-strong"><?= $available ? e(baht($item['price'])) . ' ต่อรายการ' : 'หมดแล้ว' ?></p>
+        <?php // One item costs the same as its total, so the unit price is hidden but keeps its place. ?>
+        <p class="text-text-secondary-strong <?= $available && $quantity === 1 ? 'invisible' : '' ?>"><?= $available ? e(baht($item['price'])) . ' ต่อรายการ' : 'หมดแล้ว' ?></p>
         <form action="/cart/update" method="post" data-cart-form class="mt-auto -mb-3 flex items-center justify-between pt-1">
             <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="item_id" value="<?= $id ?>">

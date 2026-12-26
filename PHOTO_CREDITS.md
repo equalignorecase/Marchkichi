@@ -1,25 +1,24 @@
 # Photo Credits
 
-All photos are from Unsplash (Unsplash License). Used as illustrative imagery on the website. The Brand photo has reduced colour to match the other photos. The Hero photo is cropped, and its wall and table are recoloured to the page's `bg-subtle` colour.
+All photos are from Unsplash (Unsplash License). Used as illustrative imagery on the website; they do not show food from a real restaurant. The 14 dish photos and the Login photo are cut out of their original backgrounds, with small brightness and colour corrections and an added soft shadow. Their background is transparent, so the tile colour comes from the CSS. The Hero photo is cropped, and its wall and table are recoloured to the page's `bg-subtle` colour.
 
 | Photo | Photographer | Source |
 |---|---|---|
 | SalmonSashimi | Abstral Official | https://unsplash.com/photos/sliced-fruit-on-white-ceramic-plate-Pwcn31davYQ |
 | SalmonNigiri | blackieshoot | https://unsplash.com/photos/sushi-with-chopsticks-on-a-white-surface-CXc545c989c |
 | TonkotsuRamen | Harrison Chang | https://unsplash.com/photos/delicious-ramen-bowl-with-various-toppings-pwNxDkI6IZk |
-| MisoRamen | Suryagayathri C.K | https://unsplash.com/photos/ramen-bowl-with-pork-and-egg-dhpJep3etTk |
+| MisoRamen | Huyen Bui | https://unsplash.com/photos/a-bowl-of-ramen-with-meat-eggs-noodles-and-vegetables-NHEL1M1Cv-A |
 | BeefRiceBowl | Xavier Chng | https://unsplash.com/photos/a-plate-of-food-with-meat-vegetables-and-sauce-o3Og5MYceTI |
-| SalmonRiceBowl | Jay | https://unsplash.com/photos/salmon-sashimi-bowl-with-rice-and-garnishes-cwqI5PcUsqQ |
-| KatsuCurry | Puifai Sutawet | https://unsplash.com/photos/japanese-katsu-curry-with-rice-on-a-dark-plate-4yTD16MMnFo |
-| TeriyakiChicken | Travis Palma | https://unsplash.com/photos/teriyaki-chicken-bowl-with-rice-vtTqQJ0hfZc |
+| SalmonRiceBowl | Anton Jansson | https://unsplash.com/photos/vegetable-salad-on-blue-ceramic-bowl-dcUigR5qrD4 |
+| KatsuCurry | Kelsey He | https://unsplash.com/photos/a-wooden-table-topped-with-a-plate-of-food-GW1BUTVR5Po |
+| TeriyakiChicken | Travis Palma | https://unsplash.com/photos/rice-bowl-with-meat-and-sauce-0bXbKLWOczs |
 | SalmonBento | Hikari Graf | https://unsplash.com/photos/a-wooden-box-filled-with-different-types-of-food-lE_WxCJo7cA |
 | Gyoza | Hong Food | https://unsplash.com/photos/sliced-meat-on-white-ceramic-plate-SMzEWlGvXk8 |
 | Karaage | ibmoon Kim | https://unsplash.com/photos/a-plate-of-food-on-a-table-with-a-glass-of-beer-ydH1nhQks4Q |
-| MatchaTea | Daniel Stiel | https://unsplash.com/photos/a-green-liquid-in-a-white-bowl-with-a-spoon-DzVKl4U-3NA |
+| MatchaTea | Andrea Lacasse | https://unsplash.com/photos/a-bowl-of-green-liquid-next-to-a-whisk-Jge6KRP6t94 |
 | JapaneseTea | Vincent Roman | https://unsplash.com/photos/white-ceramic-cup-on-white-table-v69Rgy8pPyk |
-| Mochi | Andreas Haubold | https://unsplash.com/photos/a-blue-plate-topped-with-three-different-types-of-food-OTmHU9HdkHo |
-| Login | 逸 韩 | https://unsplash.com/photos/white-ceramic-plate-with-food-on-brown-wooden-tray-eRN-dm6ouhA |
-| Brand | Na visky | https://unsplash.com/photos/white-ceramic-teacup-on-brown-wooden-table-3hRRT4qztzs |
+| Mochi | Negar Mz | https://unsplash.com/photos/a-plate-with-eggs-and-a-couple-of-sticks-on-it-6mNhcd4fr_g |
+| Login | Vincent Roman | https://unsplash.com/photos/white-ceramic-cup-on-white-table-v69Rgy8pPyk |
 | CatAll | Alison Pang | https://unsplash.com/photos/white-ceramic-bowl-on-white-ceramic-plate-6NpRwu6EZwo |
 | CatSushi | Felippe Lopes | https://unsplash.com/photos/two-pieces-of-sushi-on-a-black-plate-with-chopsticks-EUf-J5PDIcI |
 | CatSashimi | Olivier Bergeron | https://unsplash.com/photos/sliced-tomato-on-white-ceramic-plate-q_QPkOpsAWk |

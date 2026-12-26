@@ -38,8 +38,7 @@ function asset(string $path): string
 /** Widths of the smaller copies made by bin/resize-images.php. */
 const DISH_WIDTHS = [320, 640];
 const HERO_WIDTHS = [560, 960];
-const LOGIN_WIDTHS = [1440, 1920];
-const BRAND_WIDTHS = [750];
+const LOGIN_WIDTHS = [800];
 
 /** srcset value for a photo and its smaller copies. Copies that do not exist yet are left out. */
 function srcset(string $image, int $fullWidth, array $widths): string
