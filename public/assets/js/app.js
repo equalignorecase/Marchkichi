@@ -1,19 +1,70 @@
 const toast = document.querySelector('[data-toast]');
 let toastTimer;
+let toastRemoveTimer;
+let toastPaused = false;
 
-function showToast(message, ok) {
-  const node = document.querySelector(`[data-toast-template="${ok ? 'ok' : 'error'}"]`).content.cloneNode(true);
-  node.querySelector('span').textContent = message;
+function dismissToast() {
+  clearTimeout(toastTimer);
+  clearTimeout(toastRemoveTimer);
+  const item = toast?.querySelector('[data-toast-item]');
+  if (!item) {
+    toast?.replaceChildren();
+    return;
+  }
+  item.classList.add('is-leaving');
+  toastRemoveTimer = setTimeout(() => toast.replaceChildren(), 180);
+}
+
+function hideToastLater(delay = 4500) {
+  clearTimeout(toastTimer);
+  clearTimeout(toastRemoveTimer);
+  if (toastPaused || !toast?.childElementCount) return;
+  toastTimer = setTimeout(dismissToast, delay);
+}
+
+function showToast(message, type = 'ok', action = null) {
+  if (!toast) return;
+  const kind = typeof type === 'boolean' ? (type ? 'ok' : 'error') : (['ok', 'error', 'info'].includes(type) ? type : 'info');
+  const template = document.querySelector(`[data-toast-template="${kind}"]`);
+  if (!template) return;
+  const node = template.content.cloneNode(true);
+  node.querySelector('[data-toast-message]').textContent = message;
+  const link = node.querySelector('[data-toast-action]');
+  if (action && action.url && action.label) {
+    link.href = action.url;
+    link.textContent = action.label;
+    link.hidden = false;
+  }
+  toastPaused = false;
   toast.replaceChildren(node);
   hideToastLater();
 }
 
-function hideToastLater() {
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.replaceChildren(), 4000);
+if (toast) {
+  toast.addEventListener('click', (event) => {
+    if (event.target.closest('[data-toast-close]')) dismissToast();
+  });
+  toast.addEventListener('pointerenter', () => {
+    toastPaused = true;
+    clearTimeout(toastTimer);
+  });
+  toast.addEventListener('pointerleave', () => {
+    toastPaused = false;
+    hideToastLater(2500);
+  });
+  toast.addEventListener('focusin', () => {
+    toastPaused = true;
+    clearTimeout(toastTimer);
+  });
+  toast.addEventListener('focusout', (event) => {
+    if (!toast.contains(event.relatedTarget)) {
+      toastPaused = false;
+      hideToastLater(2500);
+    }
+  });
+  // A message that came with the page must not stay on top of the content.
+  if (toast.childElementCount) hideToastLater();
 }
-// A message that came with the page must not stay on top of the content.
-if (toast.childElementCount) hideToastLater();
 
 function updateCart(count) {
   const badge = document.querySelector('[data-cart-count]');
@@ -23,12 +74,15 @@ function updateCart(count) {
 }
 
 // Free delivery panel on the home page.
-function updateFreeDelivery({ subtotal, progress, message }) {
+function updateFreeDelivery({ subtotal, progress, message, next }) {
   const panel = document.querySelector('[data-free-delivery]');
   if (!panel) return;
   panel.querySelector('[data-subtotal]').textContent = subtotal;
   panel.querySelector('[data-bar]').style.transform = `scaleX(${progress})`;
   panel.querySelector('[data-message]').textContent = message;
+  const link = panel.querySelector('[data-next]');
+  link.href = next.url;
+  link.textContent = next.label;
 }
 
 function showAdded(button) {
@@ -54,7 +108,7 @@ document.addEventListener('submit', async (event) => {
     return;
   }
 
-  const button = form.querySelector('button');
+  const button = form.querySelector('[type="submit"]');
   if (button.getAttribute('aria-busy') === 'true') return;
   button.setAttribute('aria-busy', 'true');
   try {
@@ -65,10 +119,11 @@ document.addEventListener('submit', async (event) => {
     });
     const data = await response.json();
     updateCart(data.count);
-    showToast(data.message, response.ok);
+    showToast(data.message, response.ok ? 'ok' : 'error', response.ok ? data.action : null);
     if (response.ok) {
       showAdded(button);
       updateFreeDelivery(data.freeDelivery);
+      form.dispatchEvent(new Event('added'));
     }
   } catch {
     showToast('เพิ่มเมนูไม่สำเร็จ กรุณาลองอีกครั้ง', false);
@@ -88,7 +143,8 @@ function syncNode(current, next) {
     current.nodeValue = next.nodeValue;
     return;
   }
-  for (const name of current.getAttributeNames()) if (!next.hasAttribute(name)) current.removeAttribute(name);
+  // An opened <details> stays open.
+  for (const name of current.getAttributeNames()) if (!next.hasAttribute(name) && name !== 'open') current.removeAttribute(name);
   for (const { name, value } of next.attributes) if (current.getAttribute(name) !== value) current.setAttribute(name, value);
   const nextChildren = [...next.childNodes];
   [...current.childNodes].forEach((child, index) => syncNode(child, nextChildren[index]));
@@ -152,6 +208,77 @@ document.addEventListener('submit', (event) => {
   cartQueue = cartQueue.then(() => changeCart(form, body));
 });
 
+// Dish page: + and - buttons, and the price for the chosen quantity on the button.
+const dishForm = document.querySelector('[data-dish-form]');
+if (dishForm) {
+  const input = dishForm.elements.quantity;
+  const total = dishForm.querySelector('[data-dish-total]');
+  const steps = [...dishForm.querySelectorAll('[data-quantity-step]')];
+  const quantity = () => Math.min(input.max, Math.max(1, Math.trunc(input.valueAsNumber) || 1));
+  const update = () => {
+    const price = dishForm.dataset.price * quantity();
+    total.textContent = `฿${price.toLocaleString('en-US', { minimumFractionDigits: price % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+    for (const step of steps) step.setAttribute('aria-disabled', String(quantity() === Number(step.dataset.quantityStep < 0 ? 1 : input.max)));
+  };
+  const set = (value) => {
+    input.value = value;
+    input.value = quantity();
+    update();
+  };
+  for (const step of steps) {
+    step.hidden = false;
+    step.addEventListener('click', () => set(quantity() + Number(step.dataset.quantityStep)));
+  }
+  total.hidden = false;
+  input.addEventListener('input', update);
+  input.addEventListener('change', () => set(quantity()));
+  dishForm.addEventListener('added', () => set(1));
+  update();
+}
+
+// Payment and tracking pages: loads the page again when its state is due to change and updates the visible part.
+function startLive() {
+  const live = document.querySelector('[data-live]');
+  if (!live?.dataset.refresh) return;
+  const dueAt = Date.now() + Number(live.dataset.refresh) * 1000;
+  const tick = async () => {
+    const left = Math.ceil((dueAt - Date.now()) / 1000);
+    const countdown = document.querySelector('[data-countdown]');
+    if (countdown) countdown.textContent = [Math.floor(Math.max(0, left) / 60), Math.max(0, left) % 60].map((part) => String(part).padStart(2, '0')).join(':');
+    if (left > 0) {
+      setTimeout(tick, 1000);
+      return;
+    }
+    let page;
+    try {
+      const response = await fetch(location.href);
+      if (response.redirected) {
+        location.replace(response.url);
+        return;
+      }
+      page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (!response.ok || !page.querySelector('[data-live]')) throw new Error(`Refresh failed: ${response.status}`);
+    } catch {
+      setTimeout(tick, 5000);
+      return;
+    }
+    const next = page.querySelector('[data-live]');
+    const { status } = next.dataset;
+    if (status !== live.dataset.status) document.querySelector('[data-live-status]').textContent = status;
+    const focused = document.activeElement;
+    const focusWasLive = live.contains(focused);
+    syncNode(live, next);
+    if (focusWasLive && !focused.isConnected) {
+      const heading = document.querySelector('[data-live] h1');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    startLive();
+  };
+  setTimeout(tick, 1000);
+}
+startLive();
+
 document.querySelector('[data-sort-form]')?.addEventListener('change', (event) => event.currentTarget.submit());
 
 function focusSearch() {
@@ -176,7 +303,8 @@ document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
 
 document.querySelectorAll('[data-menu]').forEach((menu) => {
   document.addEventListener('click', (event) => {
-    if (!menu.contains(event.target)) menu.open = false;
+    // A link to a section of this page does not load a new page, so the menu must close itself.
+    if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
   });
   // Close when keyboard focus moves on, so the open panel does not cover the focused element.
   menu.addEventListener('focusout', (event) => {
@@ -282,3 +410,22 @@ function startSlides(area) {
 }
 const slideArea = document.querySelector('[data-slides]');
 if (slideArea) startSlides(slideArea);
+
+// Checkout page: fill delivery fields from a saved address without reloading.
+const savedAddressLinks = [...document.querySelectorAll('[data-saved-address]')];
+savedAddressLinks.forEach((link) => {
+  link.addEventListener('click', (event) => {
+    const form = link.closest('form');
+    if (!form) return;
+    event.preventDefault();
+    const data = JSON.parse(link.dataset.savedAddress);
+    for (const [key, value] of Object.entries(data)) {
+      if (form.elements[key]) form.elements[key].value = value;
+    }
+    if (form.elements.save_address) form.elements.save_address.checked = false;
+    savedAddressLinks.forEach((other) => other.removeAttribute('aria-current'));
+    link.setAttribute('aria-current', 'true');
+    const title = link.querySelector('.font-bold')?.textContent?.trim();
+    showToast(title ? `ใช้ที่อยู่ “${title}” แล้ว` : 'กรอกที่อยู่ที่เลือกแล้ว', 'info');
+  });
+});

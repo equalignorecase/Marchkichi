@@ -13,7 +13,7 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-require dirname(__DIR__) . '/src/Database.php';
+require dirname(__DIR__) . '/src/Core/Database.php';
 
 $name = trim($argv[1] ?? '');
 $email = trim($argv[2] ?? '');

@@ -19,7 +19,6 @@
    The owner chose a red and white look for the website, so bg-page is white and bg-subtle is lighter than
    in Figma. The type scale is shorter, and headings from h2 up are bold to hold their own next to the red. */
 @theme {
-  --color-*: initial;
   --color-transparent: transparent;
   --color-brand-primary: #b5362d;
   --color-brand-primary-hover: #962a23;
@@ -99,21 +98,69 @@
     --color-border-focus: #ffffff;
     @apply bg-bg-brand text-text-primary;
   }
-  .nav-link { @apply flex h-11 items-center justify-center gap-2 rounded-full px-3.5 transition-colors hover:bg-bg-subtle xl:px-4; }
+  /* Layered Japanese Seigaiha wave pattern + warm spotlight lighting for the home hero. */
+  .hero-bg { position: relative; isolation: isolate; }
+  .hero-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='%23962a23' stroke='%23fff7f2' stroke-opacity='0.11' stroke-width='1'%3E%3Ccircle cx='0' cy='0' r='40'/%3E%3Ccircle cx='0' cy='0' r='30'/%3E%3Ccircle cx='0' cy='0' r='20'/%3E%3Ccircle cx='0' cy='0' r='10'/%3E%3Ccircle cx='80' cy='0' r='40'/%3E%3Ccircle cx='80' cy='0' r='30'/%3E%3Ccircle cx='80' cy='0' r='20'/%3E%3Ccircle cx='80' cy='0' r='10'/%3E%3Ccircle cx='40' cy='20' r='40'/%3E%3Ccircle cx='40' cy='20' r='30'/%3E%3Ccircle cx='40' cy='20' r='20'/%3E%3Ccircle cx='40' cy='20' r='10'/%3E%3Ccircle cx='0' cy='40' r='40'/%3E%3Ccircle cx='0' cy='40' r='30'/%3E%3Ccircle cx='0' cy='40' r='20'/%3E%3Ccircle cx='0' cy='40' r='10'/%3E%3Ccircle cx='80' cy='40' r='40'/%3E%3Ccircle cx='80' cy='40' r='30'/%3E%3Ccircle cx='80' cy='40' r='20'/%3E%3Ccircle cx='80' cy='40' r='10'/%3E%3Ccircle cx='40' cy='60' r='40'/%3E%3Ccircle cx='40' cy='60' r='30'/%3E%3Ccircle cx='40' cy='60' r='20'/%3E%3Ccircle cx='40' cy='60' r='10'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 80px 40px;
+    mask-image: radial-gradient(ellipse 95% 85% at 50% 68%, #000 10%, rgb(0 0 0 / 0.45) 55%, transparent 100%);
+  }
+  .hero-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 68% 58% at 50% 72%, rgb(255 190 158 / 0.16) 0%, transparent 70%),
+      radial-gradient(ellipse 115% 105% at 50% 45%, transparent 48%, rgb(74 16 12 / 0.42) 100%);
+  }
+  @variant split {
+    .hero-bg::before {
+      mask-image: radial-gradient(ellipse 72% 90% at 72% 52%, #000 15%, rgb(0 0 0 / 0.4) 60%, transparent 100%);
+    }
+    .hero-bg::after {
+      background:
+        radial-gradient(ellipse 52% 72% at 72% 52%, rgb(255 190 158 / 0.17) 0%, transparent 68%),
+        radial-gradient(ellipse 110% 105% at 55% 50%, transparent 50%, rgb(74 16 12 / 0.42) 100%);
+    }
+  }
+  .nav-link { @apply flex h-11 items-center justify-center gap-2 rounded-full px-3.5 transition-colors hover:bg-bg-subtle xl:px-3 min-[90rem]:px-4; }
   .nav-link[aria-current="page"] { @apply bg-brand-primary-soft font-bold text-brand-primary; }
   .section { @apply px-6 pt-20 lg:px-20 lg:pt-28; }
   /* Bento compartments: the name sits top left and the dish reaches the bottom right edge. */
   .tile { @apply relative flex flex-col overflow-hidden rounded-card p-4 md:p-6; }
   .tile-name { @apply relative z-10 font-bold underline-offset-4 group-hover:underline; }
   .tile-photo { @apply absolute max-w-none transition-transform motion-safe:group-hover:scale-103; }
-  .step { @apply flex flex-col; }
-  .step-panel { @apply mt-4 flex-1 rounded-card bg-bg-subtle p-5 md:p-6; }
+  /* Ordering steps on the home page: a thin line joins the numbers, downwards on phones and to the right from 48rem. */
+  .home-step-number { @apply flex size-10 shrink-0 items-center justify-center rounded-full border border-brand-primary font-latin font-bold text-brand-primary; }
+  /* A phone screen that runs out of its box at the bottom. */
+  .step-screen { @apply pointer-events-none flex h-80 justify-center overflow-hidden rounded-card bg-brand-primary-soft px-6 pt-8 select-none; }
+  .step-screen-page { @apply h-96 w-full max-w-72 rounded-t-3xl border-4 border-b-0 border-bg-inverse bg-bg-surface p-4 text-small; }
+  .step-screen-status { @apply relative flex items-center gap-3 pb-3 text-text-secondary-strong; }
+  .step-screen-status.is-reached { @apply text-text-primary; }
+  .step-screen-status > span { @apply relative z-10 flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-border-control bg-bg-surface; }
+  .step-screen-status.is-reached > span { @apply border-brand-primary bg-brand-primary text-text-on-brand; }
+  .step-screen-status:not(:last-child)::before { content: ""; @apply absolute top-3 left-2.25 h-full w-0.5 bg-border-default; }
 
   /* Hero slides wait on the right, come in, and leave to the left. app.js moves .is-active along. */
   /* --dish-top and --dish-height are shares of the photo's width. Every dish shows whole and equally tall, with
      --below left free under it: room for the slide buttons.
      The box is absolute because Chrome gives cqh as 0 inside a flex item that only grows. */
   .hero-stage { container-type: size; }
+  .hero-stage::before {
+    content: "";
+    position: absolute;
+    inset: 8% 10% 14%;
+    pointer-events: none;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgb(255 245 235 / 0.15) 0%, transparent 66%);
+  }
   .hero-slide { --below: 3.25rem; --photo: min(124cqw, (100cqh - var(--below)) / var(--dish-height), 120rem);
     visibility: hidden; opacity: 0; transform: translateX(60%);
     @apply pointer-events-none absolute left-1/2 h-auto max-w-none -translate-x-1/2;
@@ -133,16 +180,35 @@
   .btn-outline { @apply border-border-control text-text-primary hover:border-text-primary active:bg-bg-subtle; }
   .btn[aria-busy="true"] { cursor: progress; }
   .btn-icon { @apply size-11 p-0 hover:bg-bg-subtle focus-visible:bg-bg-subtle active:bg-border-default; }
+  .quantity-step { @apply flex size-11 items-center justify-center rounded-standard hover:bg-bg-subtle active:bg-border-default [&[hidden]]:hidden; }
+  .quantity-step[aria-disabled="true"] { @apply cursor-not-allowed bg-transparent text-text-disabled; }
   .btn-add { @apply size-11 bg-brand-primary p-0 text-text-on-brand hover:bg-brand-primary-hover active:bg-brand-primary-pressed; }
   .btn.is-added { @apply border-status-success bg-status-success text-text-on-brand; }
+  /* Order steps: from top to bottom on narrow screens, from left to right on wide ones. The line joins the dots. */
+  .timeline { @apply grid lg:grid-cols-5; }
+  .timeline-step { @apply relative flex gap-4 pb-6 text-text-secondary-strong last:pb-0 lg:flex-col lg:gap-3 lg:pr-4 lg:pb-0; }
+  .timeline-step.is-reached { @apply text-text-primary; }
+  .timeline-dot { @apply relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-border-control bg-bg-surface; }
+  .is-reached > .timeline-dot { @apply border-brand-primary bg-brand-primary text-text-on-brand; }
+  .timeline-step[aria-current] > .timeline-dot { box-shadow: 0 0 0 4px var(--color-brand-primary-soft); }
+  .timeline-step + .timeline-step::before { content: ""; @apply absolute bottom-full left-3.25 h-12 w-0.5 bg-border-default lg:top-3.25 lg:right-full lg:bottom-auto lg:left-auto lg:h-0.5 lg:w-full; }
+  .timeline-step.is-reached::before { @apply bg-brand-primary; }
   .link { @apply underline-offset-4 hover:underline; }
   .field { @apply h-12 border-b border-border-control bg-transparent text-body text-text-primary transition-colors placeholder:text-text-secondary-strong hover:border-text-primary; }
   .field[aria-invalid="true"] { @apply border-status-error; }
   /* Underlined fields show focus as a thicker, darker line instead of the box used elsewhere. */
   .field:focus-visible { @apply border-border-focus outline-none; box-shadow: 0 1px 0 var(--color-border-focus); }
 
-  .wordmark { @apply inline-block font-latin text-logo font-bold; letter-spacing: -0.03em; }
-  .wordmark-accent { position: relative; }
-  /* Vermilion square over the dot of the last letter, positioned from the Figma mark. */
-  .wordmark-accent::after { content: ""; position: absolute; left: calc(50% + 0.015em); top: 0.342em; width: 0.13em; height: 0.128em; translate: -50% 0; background: var(--color-brand-primary); }
+  .toast-item { animation: toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .toast-item.is-leaving { animation: toast-out 180ms ease-in forwards; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(0.75rem) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes toast-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
 }

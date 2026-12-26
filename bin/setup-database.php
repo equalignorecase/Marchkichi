@@ -36,13 +36,32 @@ foreach (['schema.sql', 'seed.sql'] as $file) {
     $pdo->exec((string) file_get_contents("$root/database/$file"));
 }
 
-// The website reads everything, adds accounts, and records failed logins. Extend these grants when orders are added.
+// Safe additive migrations for databases created before admin features were added.
+$hasColumn = $pdo->prepare(
+    'SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?'
+);
+$hasColumn->execute([$database, 'users', 'role']);
+if ((int) $hasColumn->fetchColumn() === 0) {
+    $pdo->exec("ALTER TABLE users ADD COLUMN role ENUM('customer', 'admin') NOT NULL DEFAULT 'customer' AFTER phone");
+}
+$hasColumn->execute([$database, 'orders', 'status_step']);
+if ((int) $hasColumn->fetchColumn() === 0) {
+    $pdo->exec('ALTER TABLE orders ADD COLUMN status_step TINYINT UNSIGNED NULL DEFAULT NULL AFTER confirmed_at');
+    $pdo->exec('UPDATE orders SET status_step = 4 WHERE confirmed_at IS NOT NULL AND cancelled_at IS NULL AND confirmed_at <= NOW() - INTERVAL 8 MINUTE');
+    $pdo->exec('UPDATE orders SET status_step = 0 WHERE confirmed_at IS NOT NULL AND cancelled_at IS NULL AND status_step IS NULL');
+}
+
+// The website reads everything, manages accounts (excluding role), saved addresses, menu items, and orders, and records failed logins.
 foreach (['localhost', '127.0.0.1'] as $from) {
     $pdo->exec("CREATE USER IF NOT EXISTS '$user'@'$from'");
     $pdo->exec("ALTER USER '$user'@'$from' IDENTIFIED BY " . $pdo->quote($password));
     $pdo->exec("GRANT SELECT ON `$database`.* TO '$user'@'$from'");
-    $pdo->exec("GRANT INSERT ON `$database`.users TO '$user'@'$from'");
+    $pdo->exec("GRANT INSERT, UPDATE (name, phone, password_hash) ON `$database`.users TO '$user'@'$from'");
+    $pdo->exec("GRANT INSERT, UPDATE, DELETE ON `$database`.user_addresses TO '$user'@'$from'");
+    $pdo->exec("GRANT INSERT, UPDATE, DELETE ON `$database`.menu_items TO '$user'@'$from'");
     $pdo->exec("GRANT INSERT, DELETE ON `$database`.login_attempts TO '$user'@'$from'");
+    $pdo->exec("GRANT INSERT ON `$database`.order_items TO '$user'@'$from'");
+    $pdo->exec("GRANT INSERT, UPDATE (status_step, payment_failed, qr_expires_at, paid_at, confirmed_at, cancelled_at) ON `$database`.orders TO '$user'@'$from'");
 }
 
 $config = ['db' => [

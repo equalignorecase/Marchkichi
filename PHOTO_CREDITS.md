@@ -1,6 +1,6 @@
 # Photo Credits
 
-All photos are from Unsplash (Unsplash License). Used as illustrative imagery on the website; they do not show food from a real restaurant. The 14 dish photos, the Hero photos and the Login photo are cut out of their original backgrounds, with small brightness and colour corrections and an added soft shadow. Their background is transparent, so the tile colour comes from the CSS.
+All photos are from Unsplash (Unsplash License), except Owner. Used as illustrative imagery on the website; they do not show food from a real restaurant. The 14 dish photos, the Hero photos and the Login photo are cut out of their original backgrounds, with small brightness and colour corrections and an added soft shadow. Their background is transparent, so the tile colour comes from the CSS.
 
 | Photo | Photographer | Source |
 |---|---|---|
@@ -29,7 +29,10 @@ All photos are from Unsplash (Unsplash License). Used as illustrative imagery on
 | CatSnack | Kouji Tsuru | https://unsplash.com/photos/karaage-fried-chicken-with-dipping-sauce-au6niQKtYCs |
 | CatDrink | Vincent Roman | https://unsplash.com/photos/white-ceramic-cup-on-white-table-v69Rgy8pPyk |
 | CatDessert | Heng Chiu | https://unsplash.com/photos/three-dark-desserts-with-red-topping-and-wooden-forks-Mjp-amwJsuI |
+| About | Richard Iwaki | https://unsplash.com/photos/two-brown-trays-with-cooked-foods-2cpx1N7Us5Q |
 | Hero | Huyen Bui | https://unsplash.com/photos/a-bowl-of-ramen-with-meat-eggs-noodles-and-vegetables-NHEL1M1Cv-A |
 | HeroBeefRiceBowl | Xavier Chng | https://unsplash.com/photos/a-plate-of-food-with-meat-vegetables-and-sauce-o3Og5MYceTI |
 | HeroSalmonRiceBowl | Anton Jansson | https://unsplash.com/photos/vegetable-salad-on-blue-ceramic-bowl-dcUigR5qrD4 |
 | HeroKaraage | ibmoon Kim | https://unsplash.com/photos/a-plate-of-food-on-a-table-with-a-glass-of-beer-ydH1nhQks4Q |
+
+Owner is a portrait supplied by the project owner. It is not under the Unsplash License. It illustrates the sample restaurant and was only cropped here.
