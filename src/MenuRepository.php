@@ -72,6 +72,23 @@ final class MenuRepository
         return $statement->fetchAll();
     }
 
+    /**
+     * @param list<int> $ids
+     * @return array<int, array<string, mixed>> Items by id. Ids that no longer exist are left out.
+     */
+    public function findMany(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $statement = $this->pdo->prepare(
+            'SELECT * FROM menu_items WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')'
+        );
+        $statement->execute($ids);
+
+        return array_column($statement->fetchAll(), null, 'id');
+    }
+
     /** @return array<string, mixed>|null */
     public function find(int $id): ?array
     {

@@ -35,6 +35,27 @@ function asset(string $path): string
     return "/assets/$path" . (is_file($file) ? '?v=' . filemtime($file) : '');
 }
 
+/** Widths of the smaller copies made by bin/resize-images.php. */
+const DISH_WIDTHS = [320, 640];
+const HERO_WIDTHS = [560, 960];
+const LOGIN_WIDTHS = [1440, 1920];
+const BRAND_WIDTHS = [750];
+
+/** srcset value for a photo and its smaller copies. Copies that do not exist yet are left out. */
+function srcset(string $image, int $fullWidth, array $widths): string
+{
+    $sources = [];
+    foreach ($widths as $width) {
+        $copy = 'images/' . str_replace('.webp', "-$width.webp", $image);
+        if (is_file(dirname(__DIR__) . "/public/assets/$copy")) {
+            $sources[] = asset($copy) . " {$width}w";
+        }
+    }
+    $sources[] = asset("images/$image") . " {$fullWidth}w";
+
+    return implode(', ', $sources);
+}
+
 /** Lucide outline icon, coloured by the surrounding text colour. */
 function icon(string $name, string $class = 'size-5'): string
 {
@@ -70,6 +91,12 @@ function csrf_valid(): bool
 function local_path(mixed $value, string $default): string
 {
     return is_string($value) && preg_match('~^/(?![/\\\\])[^\x00-\x1F\x7F]*$~D', $value) === 1 ? $value : $default;
+}
+
+/** Login or registration URL that brings the customer back to the page they came from. */
+function auth_url(string $page, string $returnTo): string
+{
+    return $page . ($returnTo === '/' ? '' : '?' . http_build_query(['return_to' => $returnTo]));
 }
 
 /** Menu URL without default or empty parameters. */

@@ -19,6 +19,25 @@ final class Cart
         return true;
     }
 
+    /** Changes the quantity of an item in the cart by a few, staying between 1 and the maximum. */
+    public static function change(int $itemId, int $by): void
+    {
+        if (isset($_SESSION['cart'][$itemId])) {
+            $_SESSION['cart'][$itemId] = max(1, min(self::MAX_PER_ITEM, $_SESSION['cart'][$itemId] + $by));
+        }
+    }
+
+    public static function remove(int $itemId): void
+    {
+        unset($_SESSION['cart'][$itemId]);
+    }
+
+    /** @return array<int, int> Quantity by menu item id, in the order the items were added. */
+    public static function quantities(): array
+    {
+        return $_SESSION['cart'] ?? [];
+    }
+
     public static function count(): int
     {
         return array_sum($_SESSION['cart'] ?? []);

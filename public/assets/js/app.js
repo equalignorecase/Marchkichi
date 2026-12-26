@@ -5,9 +5,15 @@ function showToast(message, ok) {
   const node = document.querySelector(`[data-toast-template="${ok ? 'ok' : 'error'}"]`).content.cloneNode(true);
   node.querySelector('span').textContent = message;
   toast.replaceChildren(node);
+  hideToastLater();
+}
+
+function hideToastLater() {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.replaceChildren(), 4000);
 }
+// A message that came with the page must not stay on top of the content.
+if (toast.childElementCount) hideToastLater();
 
 function updateCart(count) {
   const badge = document.querySelector('[data-cart-count]');
@@ -55,6 +61,66 @@ document.addEventListener('submit', async (event) => {
   }
 });
 
+// Makes one part of the page match its new version. Elements that stay keep keyboard focus and unfinished clicks.
+function syncNode(current, next) {
+  if (current.nodeName !== next.nodeName || current.childNodes.length !== next.childNodes.length) {
+    current.replaceWith(next);
+    return;
+  }
+  if (current.nodeType !== Node.ELEMENT_NODE) {
+    current.nodeValue = next.nodeValue;
+    return;
+  }
+  for (const name of current.getAttributeNames()) if (!next.hasAttribute(name)) current.removeAttribute(name);
+  for (const { name, value } of next.attributes) if (current.getAttribute(name) !== value) current.setAttribute(name, value);
+  const nextChildren = [...next.childNodes];
+  [...current.childNodes].forEach((child, index) => syncNode(child, nextChildren[index]));
+}
+
+// Cart page: the server answers each change with the whole cart page, and the visible cart is updated from it.
+// Changes run one after another, so quick clicks on + are all counted.
+let cartQueue = Promise.resolve();
+
+async function changeCart(form, body) {
+  let page;
+  try {
+    const response = await fetch(form.action, { method: 'POST', body });
+    page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    if (!response.ok || !page.querySelector('[data-cart]')) throw new Error(`Cart update failed: ${response.status}`);
+  } catch {
+    showToast('แก้ไขตะกร้าไม่สำเร็จ กรุณาลองอีกครั้ง', false);
+    return;
+  }
+  const message = page.querySelector('[data-toast]');
+  if (message.childElementCount) {
+    toast.replaceChildren(...message.children);
+    hideToastLater();
+  }
+
+  const focused = document.activeElement;
+  const focusWasInCart = focused.closest('[data-cart]') !== null;
+  const nextCart = page.querySelector('[data-cart]');
+  updateCart(Number(nextCart.dataset.count));
+  document.querySelector('[data-cart-status]').textContent = nextCart.dataset.summary;
+  syncNode(document.querySelector('[data-cart]'), nextCart);
+
+  // Removing an item also removes the focused button, so continue from the heading.
+  if (!focusWasInCart || focused.isConnected) return;
+  const heading = document.querySelector('[data-cart] h1');
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+}
+
+document.addEventListener('submit', (event) => {
+  const form = event.target.closest('[data-cart-form]');
+  if (!form) return;
+  event.preventDefault();
+  if (event.submitter.getAttribute('aria-disabled') === 'true') return;
+  const body = new FormData(form);
+  body.set('change', event.submitter.value);
+  cartQueue = cartQueue.then(() => changeCart(form, body));
+});
+
 document.querySelector('[data-sort-form]')?.addEventListener('change', (event) => event.currentTarget.submit());
 
 function focusSearch() {
@@ -70,29 +136,61 @@ if (header) {
   window.addEventListener('scroll', markScrolled, { passive: true });
 }
 
-const passwordToggle = document.querySelector('[data-password-toggle]');
-if (passwordToggle) {
-  const input = document.getElementById(passwordToggle.getAttribute('aria-controls'));
+document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
+  const input = document.getElementById(toggle.getAttribute('aria-controls'));
   const show = (on) => {
     input.type = on ? 'text' : 'password';
-    passwordToggle.setAttribute('aria-pressed', String(on));
-    passwordToggle.querySelector('[data-show]').hidden = on;
-    passwordToggle.querySelector('[data-hide]').hidden = !on;
+    toggle.setAttribute('aria-pressed', String(on));
+    toggle.querySelector('[data-show]').hidden = on;
+    toggle.querySelector('[data-hide]').hidden = !on;
   };
-  passwordToggle.hidden = false;
-  passwordToggle.addEventListener('click', () => show(input.type === 'password'));
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => show(input.type === 'password'));
   // Submit as a password field so the browser does not save the text as ordinary form history.
   input.form.addEventListener('submit', () => show(false));
-}
+});
 
-const menu = document.querySelector('[data-menu]');
-if (menu) {
+document.querySelectorAll('[data-menu]').forEach((menu) => {
   document.addEventListener('click', (event) => {
     if (!menu.contains(event.target)) menu.open = false;
+  });
+  // Close when keyboard focus moves on, so the open panel does not cover the focused element.
+  menu.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
   });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !menu.open) return;
     menu.open = false;
     menu.querySelector('summary').focus();
+  });
+});
+
+// On small screens the categories scroll sideways, so bring the selected one into view.
+const categoryList = document.querySelector('[data-category-list]');
+const selectedCategory = categoryList?.querySelector('[aria-current]');
+if (selectedCategory) {
+  const list = categoryList.getBoundingClientRect();
+  const item = selectedCategory.getBoundingClientRect();
+  categoryList.scrollLeft += item.left - list.left - (list.width - item.width) / 2;
+}
+
+// Login and registration: show progress and stop a second submit.
+const pendingForm = document.querySelector('[data-pending-form]');
+if (pendingForm) {
+  const button = pendingForm.querySelector('[type="submit"]');
+  const status = pendingForm.querySelector('[data-pending-status]');
+  const label = button.textContent;
+  const setPending = (on) => {
+    button.setAttribute('aria-busy', String(on));
+    button.textContent = on ? `${pendingForm.dataset.pendingForm}…` : label;
+    status.textContent = on ? pendingForm.dataset.pendingForm : '';
+  };
+  pendingForm.addEventListener('submit', (event) => {
+    if (button.getAttribute('aria-busy') === 'true') event.preventDefault();
+    else setPending(true);
+  });
+  // The browser can restore this page from memory when the customer goes back.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) setPending(false);
   });
 }

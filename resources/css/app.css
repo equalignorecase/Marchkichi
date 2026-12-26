@@ -13,7 +13,7 @@
 @font-face { font-family: "Manrope"; font-weight: 200 800; font-display: swap; src: url("/assets/fonts/manrope-latin-wght-normal.woff2") format("woff2"); }
 
 /* Token names match the Figma variables: color/brand/primary is --color-brand-primary.
-   bg-page and bg-subtle are lighter here than in Figma. */
+   bg-page and bg-subtle are lighter here than in Figma, and the type scale is shorter. */
 @theme {
   --color-*: initial;
   --color-transparent: transparent;
@@ -40,26 +40,22 @@
   --font-latin: "Manrope", "LINE Seed Sans TH", "Noto Sans Thai", sans-serif;
 
   --text-*: initial;
+  --text-hero: 4.75rem;
+  --text-hero--line-height: 6.25rem;
   --text-display: 3.5rem;
   --text-display--line-height: 4.75rem;
   --text-h1: 2.5rem;
   --text-h1--line-height: 3.5rem;
   --text-h2: 2rem;
   --text-h2--line-height: 2.875rem;
-  --text-h3: 1.5rem;
-  --text-h3--line-height: 2.25rem;
-  --text-h4: 1.25rem;
-  --text-h4--line-height: 1.875rem;
-  --text-body-lg: 1.125rem;
-  --text-body-lg--line-height: 2rem;
+  --text-logo: 1.625rem;
+  --text-logo--line-height: 1.25;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.875rem;
   --text-body: 1rem;
   --text-body--line-height: 1.75rem;
   --text-small: 0.875rem;
   --text-small--line-height: 1.5rem;
-  --text-caption: 0.75rem;
-  --text-caption--line-height: 1.25rem;
-  --text-button: 0.9375rem;
-  --text-button--line-height: 1.5rem;
 
   --radius-small: 4px;
   --radius-standard: 6px;
@@ -81,11 +77,12 @@
 }
 
 @layer components {
-  .btn { @apply inline-flex h-12 items-center justify-center gap-2 rounded-standard border border-transparent px-6 text-button whitespace-nowrap transition-colors; }
+  .btn { @apply inline-flex h-12 items-center justify-center gap-2 rounded-standard border border-transparent px-6 text-body whitespace-nowrap transition-colors; }
   .btn-primary { @apply bg-brand-primary text-text-on-brand hover:bg-brand-primary-hover active:bg-brand-primary-pressed; }
   .btn-outline { @apply border-border-control text-text-primary hover:border-text-primary active:bg-bg-subtle; }
-  .btn-icon { @apply size-11 border-border-default bg-bg-surface p-0 hover:bg-bg-inverse hover:text-text-on-brand; }
-  .is-added, .is-added:hover { @apply border-status-success bg-bg-surface text-status-success; }
+  .btn[aria-busy="true"] { cursor: progress; }
+  .btn-icon { @apply size-11 p-0 hover:bg-bg-subtle focus-visible:bg-bg-subtle active:bg-border-default; }
+  .is-added { @apply text-status-success; }
   .btn-text { @apply px-0 text-text-primary; }
   .link { @apply underline-offset-4 hover:underline; }
   .field { @apply h-12 border-b border-border-control bg-transparent text-body text-text-primary transition-colors placeholder:text-text-secondary hover:border-text-primary; }
@@ -93,7 +90,7 @@
   /* Underlined fields show focus as a thicker, darker line instead of the box used elsewhere. */
   .field:focus-visible { @apply border-border-focus outline-none; box-shadow: 0 1px 0 var(--color-border-focus); }
 
-  .wordmark { @apply inline-block font-latin font-bold; letter-spacing: -0.03em; line-height: 1.25; }
+  .wordmark { @apply inline-block font-latin text-logo font-bold; letter-spacing: -0.03em; }
   .wordmark-accent { position: relative; }
   /* Vermilion square over the dot of the last letter, positioned from the Figma mark. */
   .wordmark-accent::after { content: ""; position: absolute; left: calc(50% + 0.015em); top: 0.342em; width: 0.13em; height: 0.128em; translate: -50% 0; background: var(--color-brand-primary); }

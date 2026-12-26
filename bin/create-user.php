@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Creates a customer account from the terminal, until the registration page exists.
+ * Creates a customer account from the terminal. Customers can also register at /register.
  * Usage: php bin/create-user.php "ชื่อ นามสกุล" name@example.com
  * The password is asked for, or read from the USER_PASSWORD environment variable.
  */

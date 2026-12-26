@@ -1,0 +1,46 @@
+<?php /** @var list<array{item: array, quantity: int, total: float}> $lines @var float $subtotal @var bool $hasSoldOut */ ?>
+<div data-cart data-count="<?= Cart::count() ?>" data-summary="<?= e($lines ? 'ในตะกร้ามี ' . Cart::count() . ' รายการ ค่าอาหาร ' . baht($subtotal) : 'ตะกร้าว่าง') ?>">
+    <?php if (!$lines): ?>
+        <section class="py-24">
+            <?php view('partials/state', [
+                'level' => 'h1',
+                'icon' => 'shopping-bag',
+                'heading' => 'ตะกร้าของคุณยังว่างอยู่',
+                'body' => 'เลือกเมนูอาหารญี่ปุ่นที่คุณชื่นชอบ แล้วเริ่มสั่งอาหารได้เลย',
+                'actionLabel' => 'ดูเมนูอาหาร',
+                'actionUrl' => '/menu',
+            ]) ?>
+        </section>
+    <?php else: ?>
+        <section class="px-6 pt-8 pb-20 lg:px-20 lg:pt-16 lg:pb-24">
+            <div class="mx-auto max-w-content">
+                <h1 class="text-h2 font-semibold">ตะกร้าสินค้า</h1>
+                <div class="mt-4 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-20">
+                    <ul class="lg:border-t lg:border-border-default">
+                        <?php foreach ($lines as $line) view('partials/cart-line', $line) ?>
+                    </ul>
+
+                    <section aria-labelledby="summary-heading" class="mt-10 lg:sticky lg:top-28 lg:mt-0">
+                        <h2 id="summary-heading" class="text-h3 font-semibold">สรุปคำสั่งซื้อ</h2>
+                        <dl class="mt-4 space-y-2">
+                            <div class="flex justify-between gap-4"><dt class="text-text-secondary-strong">ค่าอาหาร</dt><dd><?= e(baht($subtotal)) ?></dd></div>
+                            <?php // The restaurant has not set a delivery fee yet. Show the amount here and add it to the total when it does. ?>
+                            <div class="flex justify-between gap-4"><dt class="text-text-secondary-strong">ค่าจัดส่ง</dt><dd>แจ้งก่อนยืนยันคำสั่งซื้อ</dd></div>
+                            <div class="mt-4 flex items-baseline justify-between gap-4 border-t border-border-default pt-4">
+                                <dt>ยอดรวมทั้งหมด<span class="block text-small text-text-secondary-strong">ยังไม่รวมค่าจัดส่ง</span></dt>
+                                <dd class="text-h3 font-semibold"><?= e(baht($subtotal)) ?></dd>
+                            </div>
+                        </dl>
+                        <?php if ($hasSoldOut): ?>
+                            <p class="mt-6 flex items-start gap-2 text-status-error"><span class="mt-1"><?= icon('circle-alert') ?></span>ลบเมนูที่หมดแล้วออกก่อน จึงจะชำระเงินได้</p>
+                        <?php else: ?>
+                            <a href="/checkout" class="btn btn-primary mt-6 w-full">ดำเนินการชำระเงิน</a>
+                        <?php endif ?>
+                        <p class="mt-2 text-center"><a href="/menu" class="link inline-flex min-h-11 items-center">เลือกเมนูเพิ่ม</a></p>
+                    </section>
+                </div>
+            </div>
+        </section>
+    <?php endif ?>
+</div>
+<p data-cart-status role="status" class="sr-only"></p>

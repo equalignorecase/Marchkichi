@@ -1,6 +1,6 @@
 # Photo Credits
 
-All photos are from Unsplash (Unsplash License). Used as illustrative imagery on the website.
+All photos are from Unsplash (Unsplash License). Used as illustrative imagery on the website. The Brand photo has reduced colour to match the other photos. The Hero photo is cropped, and its wall and table are recoloured to the page's `bg-subtle` colour.
 
 | Photo | Photographer | Source |
 |---|---|---|
@@ -18,7 +18,7 @@ All photos are from Unsplash (Unsplash License). Used as illustrative imagery on
 | MatchaTea | Daniel Stiel | https://unsplash.com/photos/a-green-liquid-in-a-white-bowl-with-a-spoon-DzVKl4U-3NA |
 | JapaneseTea | Vincent Roman | https://unsplash.com/photos/white-ceramic-cup-on-white-table-v69Rgy8pPyk |
 | Mochi | Andreas Haubold | https://unsplash.com/photos/a-blue-plate-topped-with-three-different-types-of-food-OTmHU9HdkHo |
-| Hero | 逸 韩 | https://unsplash.com/photos/white-ceramic-plate-with-food-on-brown-wooden-tray-eRN-dm6ouhA |
+| Login | 逸 韩 | https://unsplash.com/photos/white-ceramic-plate-with-food-on-brown-wooden-tray-eRN-dm6ouhA |
 | Brand | Na visky | https://unsplash.com/photos/white-ceramic-teacup-on-brown-wooden-table-3hRRT4qztzs |
 | CatAll | Alison Pang | https://unsplash.com/photos/white-ceramic-bowl-on-white-ceramic-plate-6NpRwu6EZwo |
 | CatSushi | Felippe Lopes | https://unsplash.com/photos/two-pieces-of-sushi-on-a-black-plate-with-chopsticks-EUf-J5PDIcI |
@@ -30,4 +30,4 @@ All photos are from Unsplash (Unsplash License). Used as illustrative imagery on
 | CatSnack | Kouji Tsuru | https://unsplash.com/photos/karaage-fried-chicken-with-dipping-sauce-au6niQKtYCs |
 | CatDrink | Vincent Roman | https://unsplash.com/photos/white-ceramic-cup-on-white-table-v69Rgy8pPyk |
 | CatDessert | Heng Chiu | https://unsplash.com/photos/three-dark-desserts-with-red-topping-and-wooden-forks-Mjp-amwJsuI |
-| Login | Samia Liamani | https://unsplash.com/photos/cooked-dish-in-plate-6-I1gLkYugc |
+| Hero | Samia Liamani | https://unsplash.com/photos/cooked-dish-in-plate-6-I1gLkYugc |

@@ -48,10 +48,25 @@ final class Auth
         }
 
         $this->pdo->prepare('DELETE FROM login_attempts WHERE attempt_key = ?')->execute([$key]);
-        // A new session ID and form token stop anyone who knew the old ones. The cart stays.
-        session_regenerate_id(true);
-        unset($_SESSION['csrf']);
-        $_SESSION['user'] = ['id' => (int) $user['id'], 'name' => $user['name']];
+        self::logIn((int) $user['id'], $user['name']);
+
+        return true;
+    }
+
+    /** Creates the account and logs in. Returns false when the email already has an account. */
+    public function register(string $name, string $email, string $phone, #[\SensitiveParameter] string $password): bool
+    {
+        try {
+            $this->pdo->prepare('INSERT INTO users (name, email, phone, password_hash) VALUES (?, ?, ?, ?)')
+                ->execute([$name, $email, $phone, password_hash($password, PASSWORD_BCRYPT, ['cost' => 12])]);
+        } catch (PDOException $error) {
+            // 1062 is MySQL's duplicate key error, and email is the only unique value here.
+            if (($error->errorInfo[1] ?? null) === 1062) {
+                return false;
+            }
+            throw $error;
+        }
+        self::logIn((int) $this->pdo->lastInsertId(), $name);
 
         return true;
     }
@@ -60,6 +75,14 @@ final class Auth
     {
         unset($_SESSION['user'], $_SESSION['csrf']);
         session_regenerate_id(true);
+    }
+
+    private static function logIn(int $id, string $name): void
+    {
+        // A new session ID and form token stop anyone who knew the old ones. The cart stays.
+        session_regenerate_id(true);
+        unset($_SESSION['csrf']);
+        $_SESSION['user'] = ['id' => $id, 'name' => $name];
     }
 
     private static function attemptKey(string $email, string $ip): string
