@@ -79,6 +79,29 @@ function restaurant(): array
     return $details ??= require dirname(__DIR__) . '/config/restaurant.php';
 }
 
+function delivery_fee(float $subtotal): float
+{
+    $shop = restaurant();
+
+    return $subtotal > 0 && $subtotal < $shop['free_delivery_from'] ? (float) $shop['delivery_fee'] : 0.0;
+}
+
+/** @return array{subtotal: string, progress: float, message: string} How close the cart is to free delivery. */
+function free_delivery(float $subtotal): array
+{
+    $from = (float) restaurant()['free_delivery_from'];
+
+    return [
+        'subtotal' => baht($subtotal),
+        'progress' => round(min(1, $subtotal / $from), 3),
+        'message' => match (true) {
+            $subtotal <= 0 => 'เริ่มสั่งเลย ครบ ' . baht($from) . ' ส่งฟรี',
+            $subtotal < $from => 'สั่งอีก ' . baht($from - $subtotal) . ' ส่งฟรี',
+            default => 'ออเดอร์นี้ส่งฟรีแล้ว',
+        },
+    ];
+}
+
 function csrf_token(): string
 {
     return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));

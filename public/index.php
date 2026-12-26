@@ -51,12 +51,14 @@ try {
         render('message', ['heading' => 'ไม่รองรับคำขอนี้', 'body' => 'กรุณากลับไปหน้าแรกแล้วลองอีกครั้ง'], 405);
     } elseif ($path === '/') {
         $menu = new MenuRepository(Database::connection());
+        $cartItems = $menu->findMany(array_keys(Cart::quantities()));
         render('home', [
             'title' => 'Marchkichi | รสชาติญี่ปุ่นที่คุณคิดถึง',
             'active' => 'home',
             'categories' => $menu->categories(),
             'recommended' => $menu->recommended(),
-            'popular' => $menu->popular(),
+            'feature' => $menu->popular()[0] ?? null,
+            'freeDelivery' => free_delivery(Cart::subtotal($cartItems)),
         ]);
     } elseif ($path === '/menu') {
         require "$root/src/menu-page.php";

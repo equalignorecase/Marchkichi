@@ -38,6 +38,19 @@ final class Cart
         return $_SESSION['cart'] ?? [];
     }
 
+    /** @param array<int, array<string, mixed>> $items Menu items by id. Sold out items are not counted. */
+    public static function subtotal(array $items): float
+    {
+        $subtotal = 0.0;
+        foreach (self::quantities() as $id => $quantity) {
+            if ($items[$id]['is_available'] ?? false) {
+                $subtotal += (float) $items[$id]['price'] * $quantity;
+            }
+        }
+
+        return round($subtotal, 2);
+    }
+
     public static function count(): int
     {
         return array_sum($_SESSION['cart'] ?? []);

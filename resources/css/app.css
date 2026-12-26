@@ -12,6 +12,9 @@
 @font-face { font-family: "Noto Sans Thai"; font-weight: 100 900; font-display: swap; src: url("/assets/fonts/noto-sans-thai-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026; }
 @font-face { font-family: "Manrope"; font-weight: 200 800; font-display: swap; src: url("/assets/fonts/manrope-latin-wght-normal.woff2") format("woff2"); }
 
+/* Landscape screens wide enough for two columns. */
+@custom-variant split (@media (min-width: 40rem) and (orientation: landscape));
+
 /* Token names match the Figma variables: color/brand/primary is --color-brand-primary.
    The owner chose a red and white look for the website, so bg-page is white and bg-subtle is lighter than
    in Figma. The type scale is shorter, and headings from h2 up are bold to hold their own next to the red. */
@@ -25,6 +28,8 @@
   --color-bg-page: #ffffff;
   --color-bg-surface: #ffffff;
   --color-bg-subtle: #f4f2ee;
+  /* Large red areas: deeper than the buttons, so buttons still stand out next to them. */
+  --color-bg-brand: #962a23;
   --color-bg-inverse: #22211f;
   --color-text-primary: #22211f;
   --color-text-secondary: #787570;
@@ -41,8 +46,8 @@
   --font-latin: "Manrope", "LINE Seed Sans TH", "Noto Sans Thai", sans-serif;
 
   --text-*: initial;
-  --text-hero: 4.75rem;
-  --text-hero--line-height: 6.25rem;
+  --text-hero: clamp(4rem, 5.5vw, 6rem);
+  --text-hero--line-height: 1.4;
   --text-hero--font-weight: 700;
   --text-display: 3.5rem;
   --text-display--line-height: 4.75rem;
@@ -57,20 +62,25 @@
   --text-logo--line-height: 1.25;
   --text-h3: 1.25rem;
   --text-h3--line-height: 1.875rem;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.875rem;
   --text-body: 1rem;
   --text-body--line-height: 1.75rem;
   --text-small: 0.875rem;
   --text-small--line-height: 1.5rem;
 
-  --radius-small: 4px;
-  --radius-standard: 6px;
-  --radius-large: 8px;
+  --radius-small: 6px;
+  --radius-standard: 8px;
+  --radius-card: 12px;
   --container-content: 80rem;
   --shadow-overlay: 0 8px 24px rgb(34 33 31 / 0.1);
   --default-transition-duration: 200ms;
 }
 
 @layer base {
+  /* The header is the 0.75rem or 1rem gap above the pill plus its height. */
+  :root { --header-height: 4.5rem; }
+  @media (width >= 48rem) { :root { --header-height: 5.25rem; } }
   html { scroll-padding-top: 7rem; }
   :focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
   p, h1, h2, h3 { text-wrap: pretty; }
@@ -82,13 +92,40 @@
 }
 
 @layer components {
-  /* Red area (hero, login photo): at most one on a page. Text, focus rings and the logo dot turn light inside it. */
+  /* Text and focus rings turn light on the red hero. */
   .on-red {
     --color-text-primary: #ffffff;
     --color-text-secondary-strong: #fbe9e6;
     --color-border-focus: #ffffff;
-    @apply bg-brand-primary text-text-primary;
+    @apply bg-bg-brand text-text-primary;
   }
+  .nav-link { @apply flex h-11 items-center justify-center gap-2 rounded-full px-3.5 transition-colors hover:bg-bg-subtle xl:px-4; }
+  .nav-link[aria-current="page"] { @apply bg-brand-primary-soft font-bold text-brand-primary; }
+  .section { @apply px-6 pt-20 lg:px-20 lg:pt-28; }
+  /* Bento compartments: the name sits top left and the dish reaches the bottom right edge. */
+  .tile { @apply relative flex flex-col overflow-hidden rounded-card p-4 md:p-6; }
+  .tile-name { @apply relative z-10 font-bold underline-offset-4 group-hover:underline; }
+  .tile-photo { @apply absolute max-w-none transition-transform motion-safe:group-hover:scale-103; }
+  .step { @apply flex flex-col; }
+  .step-panel { @apply mt-4 flex-1 rounded-card bg-bg-subtle p-5 md:p-6; }
+
+  /* Hero slides wait on the right, come in, and leave to the left. app.js moves .is-active along. */
+  /* --dish-top and --dish-height are shares of the photo's width. Every dish shows whole and equally tall, with
+     --below left free under it: room for the slide buttons.
+     The box is absolute because Chrome gives cqh as 0 inside a flex item that only grows. */
+  .hero-stage { container-type: size; }
+  .hero-slide { --below: 3.25rem; --photo: min(124cqw, (100cqh - var(--below)) / var(--dish-height), 120rem);
+    visibility: hidden; opacity: 0; transform: translateX(60%);
+    @apply pointer-events-none absolute left-1/2 h-auto max-w-none -translate-x-1/2;
+    top: calc((100cqh - var(--below) - var(--photo) * var(--dish-height)) / 2 - var(--photo) * var(--dish-top)); width: var(--photo); }
+  /* With the text on the left, a leaving photo fades out before it gets there. */
+  @variant split { .hero-slide { --leave: -20%; } }
+  .hero-slide.is-active { visibility: visible; opacity: 1; transform: none; transition: transform 1000ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms; }
+  .hero-slide.is-leaving { transform: translateX(var(--leave, -60%)); transition: transform 1000ms cubic-bezier(0.22, 1, 0.36, 1), opacity 350ms, visibility 0s 350ms; }
+  /* A short line inside a larger target. */
+  .hero-dot { @apply flex h-11 w-7 items-center justify-center rounded-standard; }
+  .hero-dot::before { content: ""; @apply h-0.5 w-5 bg-current opacity-45 transition-opacity; }
+  .hero-dot:hover::before, .hero-dot[aria-current="true"]::before { @apply opacity-100; }
   .btn { @apply inline-flex h-12 items-center justify-center gap-2 rounded-standard border border-transparent px-6 text-body whitespace-nowrap transition-colors; }
   .btn-primary { @apply bg-brand-primary text-text-on-brand hover:bg-brand-primary-hover active:bg-brand-primary-pressed; }
   /* The main button on red, where the red one would not show. */
@@ -96,9 +133,8 @@
   .btn-outline { @apply border-border-control text-text-primary hover:border-text-primary active:bg-bg-subtle; }
   .btn[aria-busy="true"] { cursor: progress; }
   .btn-icon { @apply size-11 p-0 hover:bg-bg-subtle focus-visible:bg-bg-subtle active:bg-border-default; }
-  .btn-add { @apply text-brand-primary; }
-  .is-added { @apply text-status-success; }
-  .btn-text { @apply px-0 text-text-primary; }
+  .btn-add { @apply size-11 bg-brand-primary p-0 text-text-on-brand hover:bg-brand-primary-hover active:bg-brand-primary-pressed; }
+  .btn.is-added { @apply border-status-success bg-status-success text-text-on-brand; }
   .link { @apply underline-offset-4 hover:underline; }
   .field { @apply h-12 border-b border-border-control bg-transparent text-body text-text-primary transition-colors placeholder:text-text-secondary-strong hover:border-text-primary; }
   .field[aria-invalid="true"] { @apply border-status-error; }
@@ -109,5 +145,4 @@
   .wordmark-accent { position: relative; }
   /* Vermilion square over the dot of the last letter, positioned from the Figma mark. */
   .wordmark-accent::after { content: ""; position: absolute; left: calc(50% + 0.015em); top: 0.342em; width: 0.13em; height: 0.128em; translate: -50% 0; background: var(--color-brand-primary); }
-  .on-red .wordmark-accent::after { background: currentColor; }
 }

@@ -15,13 +15,15 @@ if (PHP_SAPI !== 'cli') {
 require dirname(__DIR__) . '/src/helpers.php';
 
 $folder = dirname(__DIR__) . '/public/assets/images';
-$photos = ['hero' => HERO_WIDTHS, 'login' => LOGIN_WIDTHS];
+$photos = ['login' => LOGIN_WIDTHS];
 foreach (glob("$folder/*.webp") as $file) {
     $name = basename($file, '.webp');
     // Dish photos are 1000px squares; category thumbnails and the smaller copies are skipped.
     [$width, $height] = getimagesize($file);
     if ($width === $height && $width === 1000 && !str_starts_with($name, 'cat-')) {
         $photos[$name] = DISH_WIDTHS;
+    } elseif ($width === 1920) { // The hero slides.
+        $photos[$name] = HERO_WIDTHS;
     }
 }
 

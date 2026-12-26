@@ -6,11 +6,15 @@ declare(strict_types=1);
 
 $wantsJson = str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
 
-$respond = static function (int $status, string $message) use ($wantsJson): void {
+$respond = static function (int $status, string $message) use ($wantsJson, &$menu): void {
     if ($wantsJson) {
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(['message' => $message, 'count' => Cart::count()], JSON_UNESCAPED_UNICODE);
+        $data = ['message' => $message, 'count' => Cart::count()];
+        if ($status === 200) {
+            $data['freeDelivery'] = free_delivery(Cart::subtotal($menu->findMany(array_keys(Cart::quantities()))));
+        }
+        echo json_encode($data, JSON_UNESCAPED_UNICODE);
 
         return;
     }
@@ -31,7 +35,8 @@ if (!csrf_valid()) {
     return;
 }
 
-$item = (new MenuRepository(Database::connection()))->find((int) filter_input(INPUT_POST, 'item_id', FILTER_VALIDATE_INT));
+$menu = new MenuRepository(Database::connection());
+$item = $menu->find((int) filter_input(INPUT_POST, 'item_id', FILTER_VALIDATE_INT));
 
 if ($item === null) {
     $respond(404, 'ไม่พบเมนูนี้');

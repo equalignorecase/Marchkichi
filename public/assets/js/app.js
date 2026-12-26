@@ -22,6 +22,15 @@ function updateCart(count) {
   document.querySelector('[data-cart-link]').setAttribute('aria-label', `ตะกร้า ${count} รายการ`);
 }
 
+// Free delivery panel on the home page.
+function updateFreeDelivery({ subtotal, progress, message }) {
+  const panel = document.querySelector('[data-free-delivery]');
+  if (!panel) return;
+  panel.querySelector('[data-subtotal]').textContent = subtotal;
+  panel.querySelector('[data-bar]').style.transform = `scaleX(${progress})`;
+  panel.querySelector('[data-message]').textContent = message;
+}
+
 function showAdded(button) {
   const idle = button.querySelector('[data-idle]');
   const added = button.querySelector('[data-added]');
@@ -57,7 +66,10 @@ document.addEventListener('submit', async (event) => {
     const data = await response.json();
     updateCart(data.count);
     showToast(data.message, response.ok);
-    if (response.ok) showAdded(button);
+    if (response.ok) {
+      showAdded(button);
+      updateFreeDelivery(data.freeDelivery);
+    }
   } catch {
     showToast('เพิ่มเมนูไม่สำเร็จ กรุณาลองอีกครั้ง', false);
   } finally {
@@ -148,13 +160,6 @@ function focusSearch() {
 focusSearch();
 window.addEventListener('hashchange', focusSearch);
 
-const header = document.querySelector('[data-header]');
-if (header) {
-  const markScrolled = () => header.toggleAttribute('data-scrolled', window.scrollY > 0);
-  markScrolled();
-  window.addEventListener('scroll', markScrolled, { passive: true });
-}
-
 document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
   const input = document.getElementById(toggle.getAttribute('aria-controls'));
   const show = (on) => {
@@ -213,3 +218,67 @@ if (pendingForm) {
     if (event.persisted) setPending(false);
   });
 }
+
+// Hero on the home page: a new photo slides in every five seconds. The movement can be stopped,
+// and it starts stopped for people who ask their system for less motion.
+function startSlides(area) {
+  const slides = [...area.querySelectorAll('.hero-slide')];
+  const controls = area.querySelector('[data-slide-controls]');
+  const toggle = controls.querySelector('[data-slide-toggle]');
+  const dots = [...controls.querySelectorAll('[data-slide-to]')];
+  let current = 0;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let inView = true;
+  let timer;
+
+  const loaded = (slide) => slide.complete && slide.naturalWidth > 0;
+
+  function show(index) {
+    if (index === current) return;
+    slides.forEach((slide) => slide.classList.remove('is-leaving'));
+    slides[index].getBoundingClientRect(); // Puts a photo that was still leaving back on the right first.
+    slides[current].classList.replace('is-active', 'is-leaving');
+    slides[index].classList.add('is-active');
+    dots[current].removeAttribute('aria-current');
+    dots[index].setAttribute('aria-current', 'true');
+    current = index;
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing || !inView || document.hidden) return;
+    timer = setTimeout(() => {
+      // Photos that have not loaded are passed over until they have.
+      const next = slides.map((_, step) => (current + step + 1) % slides.length).find((index) => loaded(slides[index]));
+      if (next !== undefined) show(next);
+      schedule();
+    }, 5000);
+  }
+
+  function setPlaying(on) {
+    playing = on;
+    toggle.setAttribute('aria-label', on ? 'หยุดเลื่อนภาพ' : 'เลื่อนภาพต่อ');
+    for (const [name, visible] of [['pause', on], ['play', !on]]) {
+      const part = toggle.querySelector(`[data-${name}]`);
+      part.hidden = !visible;
+      part.classList.toggle('contents', visible);
+    }
+    schedule();
+  }
+
+  toggle.addEventListener('click', () => setPlaying(!playing));
+  dots.forEach((dot, index) => dot.addEventListener('click', () => {
+    show(index);
+    schedule();
+  }));
+  document.addEventListener('visibilitychange', schedule);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    schedule();
+  }).observe(area);
+
+  controls.hidden = false;
+  setPlaying(playing);
+}
+const slideArea = document.querySelector('[data-slides]');
+if (slideArea) startSlides(slideArea);

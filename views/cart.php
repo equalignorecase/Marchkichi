@@ -24,12 +24,13 @@
                         <h2 id="summary-heading" class="text-h3 font-bold">สรุปคำสั่งซื้อ</h2>
                         <dl class="mt-4 space-y-2">
                             <div class="flex justify-between gap-4"><dt class="text-text-secondary-strong">ค่าอาหาร</dt><dd><?= e(baht($subtotal)) ?></dd></div>
-                            <div class="flex justify-between gap-4"><dt class="text-text-secondary-strong">ค่าจัดส่ง<?php if (restaurant()['is_sample']): ?><span class="block text-small">ข้อมูลตัวอย่าง</span><?php endif ?></dt><dd><?= e(baht($deliveryFee)) ?></dd></div>
+                            <div class="flex justify-between gap-4"><dt class="text-text-secondary-strong">ค่าจัดส่ง<?php if (restaurant()['is_sample']): ?><span class="block text-small">ข้อมูลตัวอย่าง</span><?php endif ?></dt><dd><?= $deliveryFee > 0 ? e(baht($deliveryFee)) : 'ฟรี' ?></dd></div>
                             <div class="mt-4 flex items-baseline justify-between gap-4 border-t border-border-default pt-4">
                                 <dt>ยอดรวมทั้งหมด</dt>
                                 <dd class="text-h3 font-semibold"><?= e(baht($total)) ?></dd>
                             </div>
                         </dl>
+                        <?php if ($subtotal > 0): ?><p class="mt-4 rounded-standard bg-brand-primary-soft px-4 py-3"><?= e(free_delivery($subtotal)['message']) ?></p><?php endif ?>
                         <?php if ($hasSoldOut): ?>
                             <p class="mt-6 flex items-start gap-2 text-status-error"><span class="mt-1"><?= icon('circle-alert') ?></span>ลบเมนูที่หมดแล้วออกก่อน จึงจะชำระเงินได้</p>
                         <?php else: ?>
