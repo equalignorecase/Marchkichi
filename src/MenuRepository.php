@@ -89,6 +89,26 @@ final class MenuRepository
         return array_column($statement->fetchAll(), null, 'id');
     }
 
+    /**
+     * Snacks, drinks and desserts to go with a meal, taking one from each category before a second one.
+     *
+     * @param list<int> $excludedIds
+     * @return list<array<string, mixed>>
+     */
+    public function sides(array $excludedIds): array
+    {
+        $exclude = $excludedIds ? 'AND m.id NOT IN (' . implode(',', array_fill(0, count($excludedIds), '?')) . ')' : '';
+        $statement = $this->pdo->prepare(
+            "SELECT m.* FROM menu_items m JOIN categories c ON c.id = m.category_id
+             WHERE c.slug IN ('snacks', 'drinks', 'dessert') AND m.is_available $exclude
+             ORDER BY ROW_NUMBER() OVER (PARTITION BY c.id ORDER BY m.sort_order, m.id), c.sort_order
+             LIMIT 4"
+        );
+        $statement->execute($excludedIds);
+
+        return $statement->fetchAll();
+    }
+
     /** @return array<string, mixed>|null */
     public function find(int $id): ?array
     {

@@ -78,9 +78,13 @@ php bin/create-user.php "ชื่อ นามสกุล" name@example.com
 
 > หมายเหตุ: หากยังไม่มีไฟล์ `bin/tailwindcss` สคริปต์จะดาวน์โหลด Tailwind CSS v4.3.5 รุ่น `macos-arm64` ให้อัตโนมัติ สำหรับระบบปฏิบัติการอื่น สามารถดาวน์โหลด Standalone CLI ที่ตรงกับเครื่องมาวางที่ `bin/tailwindcss` และตั้งสิทธิ์ execute
 
+## ข้อมูลร้าน
+
+ค่าจัดส่ง พื้นที่จัดส่ง เวลารับออเดอร์ และช่องทางติดต่ออยู่ใน `config/restaurant.php` ค่าปัจจุบันเป็นข้อมูลตัวอย่าง เมื่อใส่ข้อมูลจริงครบแล้วให้เปลี่ยน `is_sample` เป็น `false` เพื่อเอาคำว่า "ข้อมูลตัวอย่าง" ออก
+
 ## ภาพ
 
-ภาพอาหารเป็นไฟล์ WebP จัตุรัส 1000px พื้นหลังโปร่งใส สีพื้นของภาพมาจาก CSS
+ภาพอาหารเป็นไฟล์ WebP จัตุรัส 1000px ภาพอาหาร ภาพ hero และภาพหน้าเข้าสู่ระบบมีพื้นหลังโปร่งใส สีพื้นของภาพมาจาก CSS
 
 ภาพแต่ละไฟล์ใน `public/assets/images/` มีสำเนาขนาดเล็กให้เบราว์เซอร์เลือกตามขนาดจอ เมื่อเพิ่มหรือเปลี่ยนภาพให้สร้างสำเนาใหม่ด้วย:
 
@@ -95,7 +99,7 @@ php bin/resize-images.php
 ```text
 .
 ├── bin/               # สคริปต์ CLI (ตั้งค่าฐานข้อมูล, สร้างบัญชี, build CSS, ย่อภาพ)
-├── config/            # ไฟล์ตั้งค่าฐานข้อมูล (local.example.php / local.php ที่ไม่ถูก commit)
+├── config/            # ข้อมูลร้าน (restaurant.php) และไฟล์ตั้งค่าฐานข้อมูล (local.example.php / local.php ที่ไม่ถูก commit)
 ├── database/          # schema.sql และ seed.sql สำหรับตารางและข้อมูลตัวอย่าง
 ├── public/            # Document Root (index.php และไฟล์ assets: css, js, fonts, images)
 ├── resources/         # ไฟล์ต้นทาง CSS (Tailwind 4) และไอคอน SVG

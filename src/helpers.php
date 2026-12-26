@@ -37,7 +37,7 @@ function asset(string $path): string
 
 /** Widths of the smaller copies made by bin/resize-images.php. */
 const DISH_WIDTHS = [320, 640];
-const HERO_WIDTHS = [560, 960];
+const HERO_WIDTHS = [560, 960, 1440];
 const LOGIN_WIDTHS = [800];
 
 /** srcset value for a photo and its smaller copies. Copies that do not exist yet are left out. */
@@ -69,6 +69,14 @@ function baht(string|float $price): string
     $price = (float) $price;
 
     return '฿' . number_format($price, floor($price) === $price ? 0 : 2);
+}
+
+/** @return array<string, mixed> Details from config/restaurant.php. */
+function restaurant(): array
+{
+    static $details;
+
+    return $details ??= require dirname(__DIR__) . '/config/restaurant.php';
 }
 
 function csrf_token(): string

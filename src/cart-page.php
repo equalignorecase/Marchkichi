@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 $quantities = Cart::quantities();
-$items = (new MenuRepository(Database::connection()))->findMany(array_keys($quantities));
+$menu = new MenuRepository(Database::connection());
+$items = $menu->findMany(array_keys($quantities));
 
 $lines = [];
 $subtotal = 0.0;
@@ -23,9 +24,14 @@ foreach ($quantities as $id => $quantity) {
     }
 }
 
+$deliveryFee = $subtotal > 0 ? (float) restaurant()['delivery_fee'] : 0.0;
+
 render('cart', [
     'title' => 'ตะกร้าสินค้า | Marchkichi',
     'lines' => $lines,
     'subtotal' => $subtotal,
+    'deliveryFee' => $deliveryFee,
+    'total' => $subtotal + $deliveryFee,
+    'sides' => $lines ? $menu->sides(array_keys(Cart::quantities())) : [],
     'hasSoldOut' => $hasSoldOut,
 ]);

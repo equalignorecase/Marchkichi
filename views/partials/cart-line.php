@@ -4,7 +4,7 @@ $id = (int) $item['id'];
 $name = $item['name_th'];
 $available = (bool) $item['is_available'];
 ?>
-<li class="flex gap-4 border-b border-border-default py-6 md:gap-6">
+<li data-key="<?= $id ?>" class="flex gap-4 border-b border-border-default py-6 md:gap-6">
     <img src="<?= e(asset('images/' . $item['image'])) ?>" srcset="<?= e(srcset($item['image'], 1000, DISH_WIDTHS)) ?>" sizes="(min-width: 768px) 112px, 80px" alt="" width="1000" height="1000" class="size-20 shrink-0 rounded-small bg-bg-subtle object-cover md:size-28 <?= $available ? '' : 'opacity-50' ?>">
     <div class="flex min-w-0 flex-1 flex-col">
         <div class="flex items-start justify-between gap-4">

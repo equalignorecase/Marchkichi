@@ -13,7 +13,8 @@
 @font-face { font-family: "Manrope"; font-weight: 200 800; font-display: swap; src: url("/assets/fonts/manrope-latin-wght-normal.woff2") format("woff2"); }
 
 /* Token names match the Figma variables: color/brand/primary is --color-brand-primary.
-   bg-page and bg-subtle are lighter here than in Figma, and the type scale is shorter. */
+   The owner chose a red and white look for the website, so bg-page is white and bg-subtle is the soft red;
+   both differ from Figma. The type scale is shorter. */
 @theme {
   --color-*: initial;
   --color-transparent: transparent;
@@ -21,9 +22,9 @@
   --color-brand-primary-hover: #962a23;
   --color-brand-primary-pressed: #7d221c;
   --color-brand-primary-soft: #f8e9e6;
-  --color-bg-page: #fcfbf9;
+  --color-bg-page: #ffffff;
   --color-bg-surface: #ffffff;
-  --color-bg-subtle: #f5f3ef;
+  --color-bg-subtle: #f8e9e6;
   --color-bg-inverse: #22211f;
   --color-text-primary: #22211f;
   --color-text-secondary: #787570;
@@ -77,8 +78,17 @@
 }
 
 @layer components {
+  /* Red area (hero, login photo, footer). Text, focus rings and the logo dot turn light inside it. */
+  .on-red {
+    --color-text-primary: #ffffff;
+    --color-text-secondary-strong: #fbe9e6;
+    --color-border-focus: #ffffff;
+    @apply bg-brand-primary text-text-primary;
+  }
   .btn { @apply inline-flex h-12 items-center justify-center gap-2 rounded-standard border border-transparent px-6 text-body whitespace-nowrap transition-colors; }
   .btn-primary { @apply bg-brand-primary text-text-on-brand hover:bg-brand-primary-hover active:bg-brand-primary-pressed; }
+  /* The main button on red, where the red one would not show. */
+  .btn-light { @apply bg-bg-surface text-brand-primary hover:bg-bg-subtle active:text-brand-primary-pressed; }
   .btn-outline { @apply border-border-control text-text-primary hover:border-text-primary active:bg-bg-subtle; }
   .btn[aria-busy="true"] { cursor: progress; }
   .btn-icon { @apply size-11 p-0 hover:bg-bg-subtle focus-visible:bg-bg-subtle active:bg-border-default; }
@@ -94,4 +104,5 @@
   .wordmark-accent { position: relative; }
   /* Vermilion square over the dot of the last letter, positioned from the Figma mark. */
   .wordmark-accent::after { content: ""; position: absolute; left: calc(50% + 0.015em); top: 0.342em; width: 0.13em; height: 0.128em; translate: -50% 0; background: var(--color-brand-primary); }
+  .on-red .wordmark-accent::after { background: currentColor; }
 }

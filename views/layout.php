@@ -11,7 +11,7 @@ unset($_SESSION['flash']);
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?></title>
     <meta name="description" content="สั่งอาหารญี่ปุ่นจาก Marchkichi ส่งตรงถึงหน้าบ้านคุณ">
-    <meta name="theme-color" content="#fcfbf9">
+    <meta name="theme-color" content="#ffffff">
     <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/assets/fonts/line-seed-sans-th-thai-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/line-seed-sans-th-thai-700.woff2" as="font" type="font/woff2" crossorigin>

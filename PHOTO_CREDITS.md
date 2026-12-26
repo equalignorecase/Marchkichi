@@ -1,6 +1,6 @@
 # Photo Credits
 
-All photos are from Unsplash (Unsplash License). Used as illustrative imagery on the website; they do not show food from a real restaurant. The 14 dish photos and the Login photo are cut out of their original backgrounds, with small brightness and colour corrections and an added soft shadow. Their background is transparent, so the tile colour comes from the CSS. The Hero photo is cropped, and its wall and table are recoloured to the page's `bg-subtle` colour.
+All photos are from Unsplash (Unsplash License). Used as illustrative imagery on the website; they do not show food from a real restaurant. The 14 dish photos, the Hero photo and the Login photo are cut out of their original backgrounds, with small brightness and colour corrections and an added soft shadow. Their background is transparent, so the tile colour comes from the CSS.
 
 | Photo | Photographer | Source |
 |---|---|---|
@@ -29,4 +29,4 @@ All photos are from Unsplash (Unsplash License). Used as illustrative imagery on
 | CatSnack | Kouji Tsuru | https://unsplash.com/photos/karaage-fried-chicken-with-dipping-sauce-au6niQKtYCs |
 | CatDrink | Vincent Roman | https://unsplash.com/photos/white-ceramic-cup-on-white-table-v69Rgy8pPyk |
 | CatDessert | Heng Chiu | https://unsplash.com/photos/three-dark-desserts-with-red-topping-and-wooden-forks-Mjp-amwJsuI |
-| Hero | Samia Liamani | https://unsplash.com/photos/cooked-dish-in-plate-6-I1gLkYugc |
+| Hero | Huyen Bui | https://unsplash.com/photos/a-bowl-of-ramen-with-meat-eggs-noodles-and-vegetables-NHEL1M1Cv-A |

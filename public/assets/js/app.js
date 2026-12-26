@@ -40,6 +40,10 @@ document.addEventListener('submit', async (event) => {
   const form = event.target.closest('[data-add-to-cart]');
   if (!form) return;
   event.preventDefault();
+  if (form.closest('[data-cart]')) {
+    addSide(form);
+    return;
+  }
 
   const button = form.querySelector('button');
   if (button.getAttribute('aria-busy') === 'true') return;
@@ -62,8 +66,9 @@ document.addEventListener('submit', async (event) => {
 });
 
 // Makes one part of the page match its new version. Elements that stay keep keyboard focus and unfinished clicks.
+// Elements with another data-key show another dish, so they are replaced.
 function syncNode(current, next) {
-  if (current.nodeName !== next.nodeName || current.childNodes.length !== next.childNodes.length) {
+  if (current.nodeName !== next.nodeName || current.dataset?.key !== next.dataset?.key || current.childNodes.length !== next.childNodes.length) {
     current.replaceWith(next);
     return;
   }
@@ -80,6 +85,7 @@ function syncNode(current, next) {
 // Cart page: the server answers each change with the whole cart page, and the visible cart is updated from it.
 // Changes run one after another, so quick clicks on + are all counted.
 let cartQueue = Promise.resolve();
+let sideAddedAt = -Infinity;
 
 async function changeCart(form, body) {
   let page;
@@ -109,6 +115,19 @@ async function changeCart(form, body) {
   const heading = document.querySelector('[data-cart] h1');
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
+}
+
+// "ทานคู่กัน" on the cart page: the added dish moves into the cart and another one takes its place,
+// so the second click of a double click is ignored instead of adding that other dish.
+function addSide(form) {
+  const button = form.querySelector('button');
+  if (button.getAttribute('aria-busy') === 'true' || performance.now() - sideAddedAt < 500) return;
+  button.setAttribute('aria-busy', 'true');
+  const body = new FormData(form);
+  cartQueue = cartQueue.then(() => changeCart(form, body)).then(() => {
+    button.removeAttribute('aria-busy');
+    sideAddedAt = performance.now();
+  });
 }
 
 document.addEventListener('submit', (event) => {
