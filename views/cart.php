@@ -21,7 +21,7 @@
                     </ul>
 
                     <section aria-labelledby="summary-heading" class="mt-10 lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
-                        <h2 id="summary-heading" class="text-h3">สรุปคำสั่งซื้อ</h2>
+                        <h2 id="summary-heading" class="text-h3 font-bold">สรุปคำสั่งซื้อ</h2>
                         <dl class="mt-4 space-y-2">
                             <div class="flex justify-between gap-4"><dt class="text-text-secondary-strong">ค่าอาหาร</dt><dd><?= e(baht($subtotal)) ?></dd></div>
                             <div class="flex justify-between gap-4"><dt class="text-text-secondary-strong">ค่าจัดส่ง<?php if (restaurant()['is_sample']): ?><span class="block text-small">ข้อมูลตัวอย่าง</span><?php endif ?></dt><dd><?= e(baht($deliveryFee)) ?></dd></div>
@@ -40,7 +40,7 @@
 
                     <?php if ($sides): ?>
                         <section aria-labelledby="sides-heading" class="mt-12 lg:mt-16">
-                            <h2 id="sides-heading" class="text-h3">ทานคู่กัน</h2>
+                            <h2 id="sides-heading" class="text-h3 font-bold">ทานคู่กัน</h2>
                             <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
                                 <?php foreach ($sides as $side) view('partials/food-card', ['item' => $side, 'sizes' => '(min-width: 90rem) 194px, (min-width: 64rem) 13vw, (min-width: 48rem) 21vw, 45vw']) ?>
                             </ul>

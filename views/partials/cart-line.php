@@ -8,8 +8,8 @@ $available = (bool) $item['is_available'];
     <img src="<?= e(asset('images/' . $item['image'])) ?>" srcset="<?= e(srcset($item['image'], 1000, DISH_WIDTHS)) ?>" sizes="(min-width: 768px) 112px, 80px" alt="" width="1000" height="1000" class="size-20 shrink-0 rounded-small bg-bg-subtle object-cover md:size-28 <?= $available ? '' : 'opacity-50' ?>">
     <div class="flex min-w-0 flex-1 flex-col">
         <div class="flex items-start justify-between gap-4">
-            <h2 class="min-w-0 font-semibold"><?= e($name) ?></h2>
-            <?php if ($available): ?><p class="font-semibold"><span class="sr-only">รวม </span><?= e(baht($total)) ?></p><?php endif ?>
+            <h2 class="min-w-0"><?= e($name) ?></h2>
+            <?php if ($available): ?><p><span class="sr-only">รวม </span><?= e(baht($total)) ?></p><?php endif ?>
         </div>
         <?php // One item costs the same as its total, so the unit price is hidden but keeps its place. ?>
         <p class="text-text-secondary-strong <?= $available && $quantity === 1 ? 'invisible' : '' ?>"><?= $available ? e(baht($item['price'])) . ' ต่อรายการ' : 'หมดแล้ว' ?></p>

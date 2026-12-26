@@ -8,7 +8,7 @@ $links = [
     '/terms' => 'เงื่อนไขการใช้งาน',
 ];
 ?>
-<footer class="on-red px-6 py-10 lg:px-20">
+<footer class="bg-bg-subtle px-6 py-10 lg:px-20">
     <div class="mx-auto max-w-content">
         <div class="lg:flex lg:items-center lg:justify-between lg:gap-10">
             <?php view('partials/wordmark') ?>

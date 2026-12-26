@@ -13,7 +13,7 @@ $loginUrl = auth_url('/login', $_SERVER['REQUEST_URI'] ?? '/');
         <nav aria-label="เมนูหลัก" class="hidden gap-6 md:flex">
             <?php foreach ($links as $key => [$url, $label]): $on = $active === $key ?>
                 <a href="<?= e($url) ?>" <?= $on ? 'aria-current="page"' : '' ?>
-                   class="relative flex h-20 items-center px-3 transition-colors <?= $on ? 'after:absolute after:inset-x-3 after:bottom-6 after:h-px after:bg-text-primary' : 'hover:text-text-secondary-strong' ?>"><?= e($label) ?></a>
+                   class="relative flex h-20 items-center px-3 transition-colors <?= $on ? 'after:absolute after:inset-x-3 after:bottom-6 after:h-0.5 after:bg-brand-primary' : 'hover:text-text-secondary-strong' ?>"><?= e($label) ?></a>
             <?php endforeach ?>
         </nav>
         <div class="-mr-3 flex items-center justify-end md:mr-0 md:flex-1 md:gap-2">

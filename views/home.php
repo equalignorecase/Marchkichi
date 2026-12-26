@@ -60,7 +60,7 @@ $categoryPhotos = [
         <div class="mt-8 grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <article class="group">
                 <?php view('partials/food-photo', ['item' => $feature, 'sizes' => '(min-width: 90rem) 507px, (min-width: 64rem) 36vw, 90vw']) ?>
-                <h3 class="mt-6 text-h3 font-semibold"><?= e($feature['name_th']) ?></h3>
+                <h3 class="mt-6 text-h3"><?= e($feature['name_th']) ?></h3>
                 <p class="mt-1 text-text-secondary-strong"><?= e($feature['description_th']) ?></p>
                 <div class="mt-3 flex min-h-12 items-center justify-between gap-6">
                     <p><?= e(baht($feature['price'])) ?></p>

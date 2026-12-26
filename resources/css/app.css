@@ -13,8 +13,8 @@
 @font-face { font-family: "Manrope"; font-weight: 200 800; font-display: swap; src: url("/assets/fonts/manrope-latin-wght-normal.woff2") format("woff2"); }
 
 /* Token names match the Figma variables: color/brand/primary is --color-brand-primary.
-   The owner chose a red and white look for the website, so bg-page is white and bg-subtle is the soft red;
-   both differ from Figma. The type scale is shorter. */
+   The owner chose a red and white look for the website, so bg-page is white and bg-subtle is lighter than
+   in Figma. The type scale is shorter, and headings from h2 up are bold to hold their own next to the red. */
 @theme {
   --color-*: initial;
   --color-transparent: transparent;
@@ -24,7 +24,7 @@
   --color-brand-primary-soft: #f8e9e6;
   --color-bg-page: #ffffff;
   --color-bg-surface: #ffffff;
-  --color-bg-subtle: #f8e9e6;
+  --color-bg-subtle: #f4f2ee;
   --color-bg-inverse: #22211f;
   --color-text-primary: #22211f;
   --color-text-secondary: #787570;
@@ -43,12 +43,16 @@
   --text-*: initial;
   --text-hero: 4.75rem;
   --text-hero--line-height: 6.25rem;
+  --text-hero--font-weight: 700;
   --text-display: 3.5rem;
   --text-display--line-height: 4.75rem;
+  --text-display--font-weight: 700;
   --text-h1: 2.5rem;
   --text-h1--line-height: 3.5rem;
+  --text-h1--font-weight: 700;
   --text-h2: 2rem;
   --text-h2--line-height: 2.875rem;
+  --text-h2--font-weight: 700;
   --text-logo: 1.625rem;
   --text-logo--line-height: 1.25;
   --text-h3: 1.25rem;
@@ -78,7 +82,7 @@
 }
 
 @layer components {
-  /* Red area (hero, login photo, footer). Text, focus rings and the logo dot turn light inside it. */
+  /* Red area (hero, login photo): at most one on a page. Text, focus rings and the logo dot turn light inside it. */
   .on-red {
     --color-text-primary: #ffffff;
     --color-text-secondary-strong: #fbe9e6;
@@ -92,6 +96,7 @@
   .btn-outline { @apply border-border-control text-text-primary hover:border-text-primary active:bg-bg-subtle; }
   .btn[aria-busy="true"] { cursor: progress; }
   .btn-icon { @apply size-11 p-0 hover:bg-bg-subtle focus-visible:bg-bg-subtle active:bg-border-default; }
+  .btn-add { @apply text-brand-primary; }
   .is-added { @apply text-status-success; }
   .btn-text { @apply px-0 text-text-primary; }
   .link { @apply underline-offset-4 hover:underline; }

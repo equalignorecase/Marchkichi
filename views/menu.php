@@ -28,7 +28,7 @@ $summary = $keyword !== '' ? "พบ $count เมนูสำหรับ “{$
                     <?php foreach ($links as $link): $on = $link['slug'] === $selected ?>
                         <li class="shrink-0">
                             <a href="<?= e(menu_url(['q' => $keyword, 'category' => $link['slug'], 'sort' => $sort])) ?>" <?= $on ? 'aria-current="true"' : '' ?>
-                               class="relative flex h-12 items-center px-3 -outline-offset-2 transition-colors <?= $on ? 'after:absolute after:inset-x-3 after:bottom-1.5 after:h-px after:bg-text-primary' : 'text-text-secondary-strong hover:text-text-primary' ?>"><?= e($link['name_th']) ?></a>
+                               class="relative flex h-12 items-center px-3 -outline-offset-2 transition-colors <?= $on ? 'after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:bg-brand-primary' : 'text-text-secondary-strong hover:text-text-primary' ?>"><?= e($link['name_th']) ?></a>
                         </li>
                     <?php endforeach ?>
                 </ul>
