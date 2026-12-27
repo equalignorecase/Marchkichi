@@ -289,7 +289,117 @@ function startLive() {
 }
 startLive();
 
-document.querySelector('[data-sort-form]')?.addEventListener('change', (event) => event.currentTarget.submit());
+// Menu page: real-time search, category switching, and sorting without full page reload.
+const menuPage = document.querySelector('[data-menu-page]');
+if (menuPage) {
+  const searchForm = menuPage.querySelector('[data-menu-search]');
+  const searchInput = searchForm.elements.q;
+  const clearLink = searchForm.querySelector('[data-menu-clear]');
+  const categoryHidden = searchForm.elements.category;
+  const sortHidden = searchForm.elements.sort;
+  const statusEl = menuPage.querySelector('[data-menu-status]');
+  let debounceTimer;
+  let controller;
+
+  const buildMenuUrl = ({ q, category, sort }) => {
+    const params = new URLSearchParams();
+    if (q) params.set('q', q);
+    if (category) params.set('category', category);
+    if (sort && sort !== 'recommended') params.set('sort', sort);
+    const qs = params.toString();
+    return qs ? `/menu?${qs}` : '/menu';
+  };
+
+  const syncSearchControls = (url) => {
+    const parsed = new URL(url, location.origin);
+    const q = parsed.searchParams.get('q') || '';
+    const category = parsed.searchParams.get('category') || '';
+    const sort = parsed.searchParams.get('sort') || 'recommended';
+    categoryHidden.value = category;
+    categoryHidden.disabled = !category;
+    sortHidden.value = sort;
+    sortHidden.disabled = sort === 'recommended';
+    clearLink.hidden = q === '';
+    clearLink.href = buildMenuUrl({ q: '', category, sort });
+  };
+
+  const loadMenu = async (url, historyMode = 'push') => {
+    clearTimeout(debounceTimer);
+    if (controller) controller.abort();
+    controller = new AbortController();
+    const results = menuPage.querySelector('[data-menu-results]');
+    results.setAttribute('aria-busy', 'true');
+    syncSearchControls(url);
+
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) throw new Error(`Menu fetch failed: ${response.status}`);
+      const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const nextResults = doc.querySelector('[data-menu-results]');
+      if (!nextResults) throw new Error('Missing menu results');
+      nextResults.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-revealed'));
+      results.replaceWith(nextResults);
+      if (historyMode === 'push') history.pushState(null, '', url);
+      else if (historyMode === 'replace') history.replaceState(null, '', url);
+      if (statusEl) statusEl.textContent = nextResults.dataset.summary || '';
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        results.removeAttribute('aria-busy');
+        showToast('โหลดเมนูไม่สำเร็จ กรุณาลองอีกครั้ง', 'error');
+      }
+    }
+  };
+
+  const currentParams = () => ({
+    q: searchInput.value.trim(),
+    category: categoryHidden.disabled ? '' : categoryHidden.value,
+    sort: sortHidden.disabled ? 'recommended' : sortHidden.value,
+  });
+
+  searchInput.addEventListener('input', () => {
+    const next = currentParams();
+    clearLink.hidden = next.q === '';
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => loadMenu(buildMenuUrl(next), 'replace'), 250);
+  });
+
+  searchForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    loadMenu(buildMenuUrl(currentParams()), 'replace');
+  });
+
+  clearLink.addEventListener('click', (event) => {
+    event.preventDefault();
+    searchInput.value = '';
+    searchInput.focus();
+    loadMenu(clearLink.getAttribute('href') || '/menu', 'push');
+  });
+
+  menuPage.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-menu-category], [data-menu-results] a[href="/menu"]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const href = link.getAttribute('href') || '/menu';
+    const targetUrl = new URL(href, location.origin);
+    if (!targetUrl.searchParams.has('q')) searchInput.value = '';
+    loadMenu(href, 'push');
+  });
+
+  menuPage.addEventListener('change', (event) => {
+    const form = event.target.closest('[data-sort-form]');
+    if (!form) return;
+    const next = { ...currentParams(), sort: form.elements.sort.value };
+    loadMenu(buildMenuUrl(next), 'push');
+  });
+
+  window.addEventListener('popstate', () => {
+    const params = new URLSearchParams(location.search);
+    searchInput.value = params.get('q') || '';
+    loadMenu(location.pathname + location.search, 'none');
+  });
+} else {
+  document.querySelector('[data-sort-form]')?.addEventListener('change', (event) => event.currentTarget.submit());
+}
 
 function focusSearch() {
   if (location.hash === '#menu-search') document.getElementById('menu-search')?.focus();
