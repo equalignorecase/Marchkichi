@@ -48,8 +48,10 @@ final class OrderRepository
                 ...array_map(static fn (string $column): string => $delivery[$column], $columns),
             ]);
             $orderId = (int) $this->pdo->lastInsertId();
-            foreach ($lines as ['item' => $item, 'quantity' => $quantity, 'note' => $note]) {
-                $insertItem->execute([$orderId, $item['id'], $item['name_th'], $item['image'], $item['price'], $quantity, $note]);
+            foreach ($lines as $line) {
+                $item = $line['item'];
+                $unitPrice = $line['unit_price'] ?? $item['price'];
+                $insertItem->execute([$orderId, $item['id'], $item['name_th'], $item['image'], $unitPrice, $line['quantity'], $line['note']]);
             }
             $this->pdo->commit();
         } catch (Throwable $error) {

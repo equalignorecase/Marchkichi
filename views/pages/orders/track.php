@@ -59,11 +59,19 @@ $message = match ($state) {
         <div class="mt-12 border-t border-border-default pt-10"><?php view('partials/order/order-details', ['order' => $order]) ?></div>
 
         <?php if ($order['can_cancel']): ?>
-            <details class="mt-10 max-w-110">
-                <summary class="link inline-flex min-h-11 cursor-pointer items-center rounded-standard text-text-secondary-strong hover:text-text-primary">ยกเลิกออเดอร์</summary>
-                <p class="mt-2">ยกเลิกแล้วเปลี่ยนกลับไม่ได้ หากยังอยากสั่ง ต้องเริ่มออเดอร์ใหม่</p>
-                <div class="mt-4 max-w-64"><?php view('partials/order/order-action', ['order' => $order, 'action' => 'cancel', 'label' => 'ยืนยันการยกเลิก', 'class' => 'btn-outline']) ?></div>
-            </details>
+            <div class="mt-10 max-w-64">
+                <?php view('partials/order/order-action', [
+                    'order' => $order,
+                    'action' => 'cancel',
+                    'label' => 'ยกเลิกออเดอร์',
+                    'class' => 'btn-outline border-status-error text-status-error hover:bg-status-error hover:text-text-on-brand',
+                    'confirm' => [
+                        'title' => 'ยกเลิกออเดอร์ ' . $order['reference'] . '?',
+                        'body' => 'ยกเลิกแล้วเปลี่ยนกลับไม่ได้ หากยังอยากสั่งต้องเริ่มออเดอร์ใหม่',
+                        'ok' => 'ยืนยันการยกเลิก',
+                    ],
+                ]) ?>
+            </div>
         <?php endif ?>
     </div>
     <p data-live-status role="status" class="sr-only"></p>

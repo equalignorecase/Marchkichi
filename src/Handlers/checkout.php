@@ -24,7 +24,7 @@ if ($method === 'POST' && preg_match('/^[0-9a-f]{32}$/D', $token) === 1) {
     }
 }
 
-$items = (new MenuRepository($pdo))->findMany(array_keys(Cart::quantities()));
+$items = (new MenuRepository($pdo))->findMany(Cart::itemIds());
 $lines = Cart::lines($items);
 if ($lines === [] || Cart::hasSoldOut($lines)) {
     // The cart page explains what to do in both cases.

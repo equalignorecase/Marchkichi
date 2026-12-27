@@ -208,16 +208,20 @@ document.addEventListener('submit', (event) => {
   cartQueue = cartQueue.then(() => changeCart(form, body));
 });
 
-// Dish page: + and - buttons, and the price for the chosen quantity on the button.
+// Dish page: + and - buttons, toppings checkboxes, and live total price on the submit button.
 const dishForm = document.querySelector('[data-dish-form]');
 if (dishForm) {
   const input = dishForm.elements.quantity;
   const total = dishForm.querySelector('[data-dish-total]');
   const steps = [...dishForm.querySelectorAll('[data-quantity-step]')];
+  const toppingBoxes = [...dishForm.querySelectorAll('[data-topping-price]')];
+  const presetBoxes = [...dishForm.querySelectorAll('input[name="special_presets[]"]')];
   const quantity = () => Math.min(input.max, Math.max(1, Math.trunc(input.valueAsNumber) || 1));
+  const toppingsExtra = () => toppingBoxes.reduce((sum, box) => sum + (box.checked ? Number(box.dataset.toppingPrice) : 0), 0);
   const update = () => {
-    const price = dishForm.dataset.price * quantity();
-    total.textContent = `฿${price.toLocaleString('en-US', { minimumFractionDigits: price % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+    const unit = Number(dishForm.dataset.price) + toppingsExtra();
+    const price = unit * quantity();
+    total.textContent = ` · ฿${price.toLocaleString('en-US', { minimumFractionDigits: price % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
     for (const step of steps) step.setAttribute('aria-disabled', String(quantity() === Number(step.dataset.quantityStep < 0 ? 1 : input.max)));
   };
   const set = (value) => {
@@ -229,10 +233,16 @@ if (dishForm) {
     step.hidden = false;
     step.addEventListener('click', () => set(quantity() + Number(step.dataset.quantityStep)));
   }
+  for (const box of toppingBoxes) box.addEventListener('change', update);
   total.hidden = false;
   input.addEventListener('input', update);
   input.addEventListener('change', () => set(quantity()));
-  dishForm.addEventListener('added', () => set(1));
+  dishForm.addEventListener('added', () => {
+    toppingBoxes.forEach((box) => { box.checked = false; });
+    presetBoxes.forEach((box) => { box.checked = false; });
+    if (dishForm.elements.note) dishForm.elements.note.value = '';
+    set(1);
+  });
   update();
 }
 
@@ -429,3 +439,99 @@ savedAddressLinks.forEach((link) => {
     showToast(title ? `ใช้ที่อยู่ “${title}” แล้ว` : 'กรอกที่อยู่ที่เลือกแล้ว', 'info');
   });
 });
+
+// Scroll reveal: gentle fade-up with per-batch stagger, disabled for reduced-motion or missing IntersectionObserver.
+const revealTargets = [...document.querySelectorAll('[data-reveal]')];
+if (revealTargets.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const cutoff = window.innerHeight * 0.94;
+  const pending = [];
+  for (const el of revealTargets) {
+    if (el.getBoundingClientRect().top < cutoff) {
+      el.classList.add('is-revealed');
+    } else {
+      pending.push(el);
+    }
+  }
+  if (pending.length) {
+    document.documentElement.classList.add('has-reveal');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let index = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const el = entry.target;
+          el.style.setProperty('--reveal-delay', `${Math.min(index, 7) * 65}ms`);
+          el.classList.add('is-revealed');
+          observer.unobserve(el);
+          index++;
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' },
+    );
+    pending.forEach((el) => observer.observe(el));
+  }
+}
+
+// Custom confirm modal for destructive forms carrying data-confirm-title.
+const confirmModal = document.querySelector('[data-confirm-modal]');
+if (confirmModal && typeof confirmModal.showModal === 'function') {
+  const titleEl = confirmModal.querySelector('[data-confirm-title]');
+  const bodyEl = confirmModal.querySelector('[data-confirm-body]');
+  const okBtn = confirmModal.querySelector('[data-confirm-ok]');
+  const cancelBtns = [...confirmModal.querySelectorAll('[data-confirm-cancel]')];
+  let pendingForm = null;
+  let pendingSubmitter = null;
+  let lastTrigger = null;
+
+  const closeModal = () => {
+    pendingForm = null;
+    pendingSubmitter = null;
+    if (confirmModal.open) confirmModal.close();
+  };
+
+  confirmModal.addEventListener('close', () => {
+    if (lastTrigger?.isConnected) lastTrigger.focus();
+    lastTrigger = null;
+  });
+
+  cancelBtns.forEach((btn) => btn.addEventListener('click', closeModal));
+
+  // Backdrop click closes the modal (clicks on the dialog box itself have target === confirmModal when outside inner div).
+  confirmModal.addEventListener('click', (event) => {
+    if (event.target === confirmModal) closeModal();
+  });
+
+  okBtn.addEventListener('click', () => {
+    const form = pendingForm;
+    const submitter = pendingSubmitter;
+    lastTrigger = null;
+    closeModal();
+    if (!form) return;
+    form.dataset.confirmed = '1';
+    if (submitter && typeof form.requestSubmit === 'function') {
+      form.requestSubmit(submitter);
+    } else {
+      form.submit();
+    }
+  });
+
+  document.addEventListener('submit', (event) => {
+    const form = event.target.closest('form[data-confirm-title]');
+    if (!form) return;
+    if (form.dataset.confirmed === '1') {
+      delete form.dataset.confirmed;
+      return;
+    }
+    event.preventDefault();
+    pendingForm = form;
+    pendingSubmitter = event.submitter || null;
+    lastTrigger = event.submitter || document.activeElement;
+    titleEl.textContent = form.dataset.confirmTitle || 'ยืนยันการดำเนินการ';
+    bodyEl.textContent = form.dataset.confirmBody || '';
+    bodyEl.hidden = !bodyEl.textContent;
+    okBtn.textContent = form.dataset.confirmOk || 'ยืนยัน';
+    confirmModal.showModal();
+    // Focus the Cancel button by default so accidental Enter presses do not confirm destructive actions.
+    cancelBtns[cancelBtns.length - 1]?.focus();
+  });
+}

@@ -127,7 +127,10 @@ final class MenuRepository
     /** @return array<string, mixed>|null */
     public function find(int $id): ?array
     {
-        $statement = $this->pdo->prepare('SELECT * FROM menu_items WHERE id = ?');
+        $statement = $this->pdo->prepare(
+            'SELECT m.*, c.slug AS category_slug, c.name_th AS category_name
+             FROM menu_items m JOIN categories c ON c.id = m.category_id WHERE m.id = ?'
+        );
         $statement->execute([$id]);
 
         return $statement->fetch() ?: null;

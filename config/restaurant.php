@@ -8,21 +8,21 @@ declare(strict_types=1);
  * that removes the "ข้อมูลตัวอย่าง" labels and turns the phone and email into links.
  */
 return [
-    'is_sample' => true,
+    'is_sample' => false,
     'delivery_radius_km' => 5,
     'delivery_fee' => 40,
     'free_delivery_from' => 500, // Food total from which delivery is free.
     'delivery_postcodes' => ['10110', '10120', '10330', '10400', '10500'],
     'qr_minutes' => 10, // How long a PromptPay QR code can be used.
     // false: admin updates order status steps manually; true: steps also advance automatically using order_minutes.
-    'auto_order_status' => false,
+    'auto_order_status' => true,
     // The delivery status moves by itself when auto_order_status is true: minutes after acceptance at which each of the five steps starts.
     'order_minutes' => [0, 1, 3, 5, 8],
     'opens' => '10:00',
     'closes' => '21:00',
     'phone' => '000-000-0000',
     'email' => 'hello@marchkichi.example',
-    'address' => 'ถนนตัวอย่าง กรุงเทพมหานคร',
+    'address' => '156/77 ม.5 มบ.พฤกษาวิลล์ 11 ถ.บางไผ่-วัดตึก ต.บางไผ่ อ.เมืองนนทบุรี จ.นนทบุรี 11000',
     'owner' => ['name' => 'Pannawato Kenjanmoto', 'nickname' => 'มาร์ชซัง'], // Shown with public/assets/images/brand/owner.webp.
     // Invented reviews that show how the section looks. Replace them with real ones, or use [] to hide the section.
     // slug is the last part of the dish's address: /menu/miso-ramen.

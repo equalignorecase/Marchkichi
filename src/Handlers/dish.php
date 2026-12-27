@@ -19,10 +19,13 @@ if ($item === null) {
     return;
 }
 
+$toppingRepo = new ToppingRepository();
+
 render('dish', [
     'title' => $item['name_th'] . ' | Marchkichi',
     'active' => 'menu',
     'item' => $item,
-    'note' => Cart::note((int) $item['id']),
+    'toppings' => $toppingRepo->availableForCategory((string) $item['category_slug']),
+    'specialPresets' => $toppingRepo->specialRequestsForCategory((string) $item['category_slug']),
     'related' => $menu->related($item),
 ]);

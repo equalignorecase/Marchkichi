@@ -20,13 +20,12 @@
 
     <div class="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
         <?php view('partials/admin/sidebar', ['active' => $active, 'admin' => $admin]) ?>
-        <main id="main" class="min-w-0 px-5 py-6 md:px-8 lg:px-10 lg:py-8">
-            <div class="mx-auto max-w-6xl">
-                <?= $content ?>
-            </div>
+        <main id="main" class="min-w-0 px-4 py-6 md:px-6 lg:py-7">
+            <?= $content ?>
         </main>
     </div>
 
     <?php view('partials/ui/toast') ?>
+    <?php view('partials/ui/confirm-modal') ?>
 </body>
 </html>

@@ -14,7 +14,7 @@ $respond = static function (int $status, string $message) use ($wantsJson, &$men
         header('Content-Type: application/json; charset=utf-8');
         $data = ['message' => $message, 'count' => Cart::count()];
         if ($status === 200) {
-            $data['freeDelivery'] = free_delivery(Cart::subtotal($menu->findMany(array_keys(Cart::quantities()))));
+            $data['freeDelivery'] = free_delivery(Cart::subtotal($menu->findMany(Cart::itemIds())));
             if ($action !== null) {
                 $data['action'] = $action;
             }
@@ -43,18 +43,37 @@ if (!csrf_valid()) {
 $menu = new MenuRepository(Database::connection());
 $item = $menu->find((int) filter_input(INPUT_POST, 'item_id', FILTER_VALIDATE_INT));
 
-// Only the dish page sends a quantity and a note.
+// Only the dish page sends quantity, toppings, special presets, and note.
 $quantity = filter_var($_POST['quantity'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => Cart::MAX_PER_ITEM]]);
 
 if ($item === null) {
     $respond(404, 'ไม่พบเมนูนี้');
 } elseif (!$item['is_available']) {
     $respond(409, $item['name_th'] . ' หมดแล้ว');
-} elseif ($quantity === false || !Cart::add((int) $item['id'], $quantity)) {
-    $respond(422, 'สั่งเมนูนี้ได้ 1–' . Cart::MAX_PER_ITEM . ' รายการต่อออเดอร์');
 } else {
-    if (isset($_POST['note'])) {
-        Cart::setNote((int) $item['id'], post_text('note', Cart::MAX_NOTE));
+    $toppingRepo = new ToppingRepository();
+    $categorySlug = (string) ($item['category_slug'] ?? '');
+    $rawToppings = is_array($_POST['toppings'] ?? null) ? array_values(array_filter($_POST['toppings'], 'is_string')) : [];
+    $selectedToppings = $toppingRepo->resolve($rawToppings, $categorySlug, true);
+    $toppingIds = array_column($selectedToppings, 'id');
+
+    $allowedPresets = $toppingRepo->specialRequestsForCategory($categorySlug);
+    $rawPresets = is_array($_POST['special_presets'] ?? null) ? array_values(array_filter($_POST['special_presets'], 'is_string')) : [];
+    $chosenPresets = array_values(array_unique(array_filter(
+        $rawPresets,
+        static fn (string $label): bool => in_array($label, $allowedPresets, true)
+    )));
+    $customNote = post_text('note', 120);
+    $specialParts = $chosenPresets;
+    if ($customNote !== '') {
+        $specialParts[] = $customNote;
     }
-    $respond(200, 'เพิ่ม' . $item['name_th'] . ($quantity > 1 ? " $quantity รายการ" : '') . 'ลงตะกร้าแล้ว');
+    $special = mb_substr(implode(', ', $specialParts), 0, 150);
+
+    if ($quantity === false || !Cart::add((int) $item['id'], $quantity, $toppingIds, $special)) {
+        $respond(422, 'สั่งเมนูนี้ได้ 1–' . Cart::MAX_PER_ITEM . ' รายการต่อออเดอร์');
+    } else {
+        $toppingNote = $selectedToppings !== [] ? ' (+' . count($selectedToppings) . ' ท็อปปิ้ง)' : '';
+        $respond(200, 'เพิ่ม' . $item['name_th'] . $toppingNote . ($quantity > 1 ? " $quantity รายการ" : '') . 'ลงตะกร้าแล้ว');
+    }
 }

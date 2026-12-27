@@ -60,7 +60,7 @@ $sampleNote = $shop['is_sample'] ? 'ข้อมูลตัวอย่าง' 
 
 <section class="section lg:pt-20" aria-labelledby="categories-title">
     <div class="mx-auto max-w-content">
-        <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+        <div data-reveal class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
             <h2 id="categories-title" class="text-h2 lg:text-h1">วันนี้อยากกินอะไร</h2>
             <form action="/menu" method="get" role="search" class="relative w-full md:w-90">
                 <label for="home-search" class="sr-only">ค้นหาเมนูอาหาร</label>
@@ -70,7 +70,7 @@ $sampleNote = $shop['is_sample'] ? 'ข้อมูลตัวอย่าง' 
         </div>
         <ul class="mt-8 grid auto-rows-[7rem] grid-flow-dense grid-cols-2 gap-3 md:auto-rows-[11rem] md:grid-cols-4 md:gap-4 lg:auto-rows-[13rem]">
             <?php foreach ($categories as $category): $photo = $categoryPhotos[$category['slug']] ?? null; $large = $category['slug'] === 'ramen' ?>
-                <li class="<?= $large ? 'col-span-2 row-span-2 md:col-start-2 md:row-start-1' : '' ?>">
+                <li data-reveal class="<?= $large ? 'col-span-2 row-span-2 md:col-start-2 md:row-start-1' : '' ?>">
                     <a href="<?= e(menu_url(['category' => $category['slug']])) ?>" class="tile group h-full <?= $large ? 'bg-brand-primary-soft' : 'bg-bg-subtle' ?>">
                         <span class="tile-name <?= $large ? 'text-h3 md:text-h2' : '' ?>"><?= e($category['name_th']) ?></span>
                         <?php if ($photo): ?><img src="<?= e(asset("images/dishes/$photo")) ?>" srcset="<?= e(srcset("dishes/$photo", 1000, DISH_WIDTHS)) ?>" sizes="<?= $large ? '(min-width: 48rem) 30rem, 60vw' : '(min-width: 48rem) 13rem, 28vw' ?>" alt="" width="1000" height="1000" loading="lazy" class="tile-photo <?= $large ? '-right-4 -bottom-10 w-60 md:-right-8 md:-bottom-14 md:w-96 lg:w-[30rem]' : '-bottom-3 w-23 md:-bottom-6 md:w-40 lg:w-50 ' . ($category['slug'] === 'sushi' || $category['slug'] === 'bento' ? 'right-0' : '-right-3') ?>"><?php endif ?>
@@ -83,12 +83,12 @@ $sampleNote = $shop['is_sample'] ? 'ข้อมูลตัวอย่าง' 
 
 <section class="section" aria-labelledby="recommended-title">
     <div class="mx-auto max-w-content">
-        <div class="flex items-center justify-between gap-6">
+        <div data-reveal class="flex items-center justify-between gap-6">
             <h2 id="recommended-title" class="text-h2 lg:text-h1">เมนูแนะนำ</h2>
             <a href="/menu" class="link inline-flex min-h-11 items-center gap-2">ดูเมนูทั้งหมด<?= icon('arrow-right') ?></a>
         </div>
         <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:mt-8 lg:grid-cols-4 lg:gap-x-8">
-            <?php foreach ($recommended as $item) view('partials/menu/food-card', ['item' => $item, 'plain' => true, 'sizes' => '(min-width: 90rem) 296px, (min-width: 64rem) 21vw, 45vw']) ?>
+            <?php foreach ($recommended as $item) view('partials/menu/food-card', ['item' => $item, 'plain' => true, 'reveal' => true, 'sizes' => '(min-width: 90rem) 296px, (min-width: 64rem) 21vw, 45vw']) ?>
         </ul>
     </div>
 </section>
@@ -96,7 +96,7 @@ $sampleNote = $shop['is_sample'] ? 'ข้อมูลตัวอย่าง' 
 <?php // Deep red from edge to edge, like the hero. app.js updates [data-free-delivery] each time a dish is added. ?>
 <section id="promotions" class="on-red mt-20 overflow-hidden px-6 lg:mt-28 lg:px-20" aria-labelledby="promotions-title">
     <div class="mx-auto grid max-w-content md:grid-cols-2 md:gap-10 lg:gap-20">
-        <div data-free-delivery class="pt-12 md:pb-12 lg:py-20">
+        <div data-free-delivery data-reveal class="pt-12 md:pb-12 lg:py-20">
             <h2 id="promotions-title" class="text-h1 lg:text-[5rem] lg:leading-[6.5rem]">ส่งฟรี <span class="block whitespace-nowrap">เมื่อครบ <?= e($threshold) ?></span></h2>
             <p class="mt-3 text-lead">ไม่ต้องกรอกโค้ด ตะกร้าคิดให้เอง</p>
             <div class="mt-8 max-w-md">
@@ -109,7 +109,7 @@ $sampleNote = $shop['is_sample'] ? 'ข้อมูลตัวอย่าง' 
             </div>
         </div>
         <?php // Below the text on phones. Beside it on wider screens, larger than its column so that it runs towards the edge. ?>
-        <div class="relative">
+        <div data-reveal class="relative">
             <img src="<?= e(asset('images/hero/hero-karaage.webp')) ?>" srcset="<?= e(srcset('hero/hero-karaage.webp', 1920, HERO_WIDTHS)) ?>" sizes="(min-width: 90rem) 750px, (min-width: 48rem) 56vw, 90vw" alt="" width="1920" height="1564" loading="lazy" class="w-full md:absolute md:top-1/2 md:left-0 md:w-[110%] md:max-w-none md:-translate-y-1/2 lg:w-[125%]">
         </div>
     </div>
@@ -125,7 +125,7 @@ $principles = [
 ?>
 <section id="about" class="section" aria-labelledby="about-title">
     <div class="mx-auto grid max-w-content gap-8 md:grid-cols-2 md:items-center md:gap-10 lg:gap-20">
-        <div>
+        <div data-reveal>
             <h2 id="about-title" class="text-h2 lg:text-h1">เกี่ยวกับเรา</h2>
             <p class="mt-4 text-lead">Marchkichi คือร้านอาหารญี่ปุ่นสำหรับมื้อธรรมดาของทุกวัน เราอยากให้การสั่งอาหารดี ๆ สักจานเป็นเรื่องง่าย เปิดเมนู เลือกจานที่ชอบ แล้วรอรับที่หน้าบ้าน</p>
             <figure class="mt-6 flex items-center gap-5 lg:mt-8">
@@ -144,7 +144,7 @@ $principles = [
             <?php if ($shop['is_sample']): ?><p class="mt-4 text-small text-text-secondary-strong">เว็บนี้เป็นผลงานตัวอย่าง ยังไม่มีร้านจริง</p><?php endif ?>
         </div>
         <?php // The square crop shows less of the width, so sizes asks for a wider file than the box. ?>
-        <img src="<?= e(asset('images/brand/about.webp')) ?>" srcset="<?= e(srcset('brand/about.webp', 1720, ABOUT_WIDTHS)) ?>" sizes="(min-width: 90rem) 782px, (min-width: 48rem) 58vw, 90vw" alt="ชุดเบนโตะสองกล่องกับชามซุปสีแดงบนโต๊ะไม้" width="1720" height="1320" loading="lazy" class="aspect-4/3 w-full rounded-card object-cover md:aspect-square">
+        <img data-reveal src="<?= e(asset('images/brand/about.webp')) ?>" srcset="<?= e(srcset('brand/about.webp', 1720, ABOUT_WIDTHS)) ?>" sizes="(min-width: 90rem) 782px, (min-width: 48rem) 58vw, 90vw" alt="ชุดเบนโตะสองกล่องกับชามซุปสีแดงบนโต๊ะไม้" width="1720" height="1320" loading="lazy" class="aspect-4/3 w-full rounded-card object-cover md:aspect-square">
     </div>
 </section>
 
@@ -163,10 +163,10 @@ $steps = [
 ?>
 <section id="how-to-order" class="section" aria-labelledby="how-title">
     <div class="mx-auto max-w-content">
-        <h2 id="how-title" class="text-h2 lg:text-h1">สั่งง่ายใน 3 ขั้นตอน</h2>
+        <h2 id="how-title" data-reveal class="text-h2 lg:text-h1">สั่งง่ายใน 3 ขั้นตอน</h2>
         <ol class="mt-8 grid grid-cols-1 gap-x-8 gap-y-12 md:gap-y-8 lg:grid-cols-3">
             <?php foreach (array_keys($steps) as $index => $screen): [$step, $text] = $steps[$screen] ?>
-                <li class="md:grid md:grid-cols-2 md:items-center md:gap-10 lg:block">
+                <li data-reveal class="md:grid md:grid-cols-2 md:items-center md:gap-10 lg:block">
                     <?php if ($recommended) view('partials/ui/step-screen', ['screen' => $screen, 'dishes' => array_slice($recommended, 0, 3)]) ?>
                     <div class="mt-5 flex gap-4 md:mt-0 lg:mt-5">
                         <span aria-hidden="true" class="home-step-number"><?= $index + 1 ?></span>
@@ -178,7 +178,7 @@ $steps = [
                 </li>
             <?php endforeach ?>
         </ol>
-        <dl class="mt-12 grid gap-x-8 gap-y-5 border-t border-border-default pt-8 grid-cols-2 lg:grid-cols-4">
+        <dl data-reveal class="mt-12 grid gap-x-8 gap-y-5 border-t border-border-default pt-8 grid-cols-2 lg:grid-cols-4">
             <?php foreach ($facts as $label => [$icon, $value]): ?>
                 <div><dt class="flex items-center gap-2 text-small text-text-secondary-strong"><?= icon($icon, 'size-5 text-brand-primary') ?><?= e($label) ?></dt><dd class="mt-1"><?= e($value) ?></dd></div>
             <?php endforeach ?>
@@ -190,14 +190,14 @@ $steps = [
 <?php if ($shop['reviews']): ?>
 <section id="reviews" class="mt-20 bg-brand-primary-soft px-6 py-20 lg:mt-28 lg:px-20 lg:py-28" aria-labelledby="reviews-title">
     <div class="mx-auto max-w-content">
-        <div class="mx-auto max-w-2xl text-center">
+        <div data-reveal class="mx-auto max-w-2xl text-center">
             <?php if ($shop['is_sample']): ?><p class="mb-4 inline-flex rounded-full bg-bg-surface px-4 py-1.5 text-small text-brand-primary-hover">รีวิวตัวอย่าง</p><?php endif ?>
             <h2 id="reviews-title" class="text-h2 lg:text-h1">เสียงจาก<span class="text-brand-primary">ลูกค้า</span></h2>
             <?php if ($shop['is_sample']): ?><p class="mt-3 text-balance">ข้อความและคะแนนเขียนขึ้นเพื่อแสดงหน้าตาของส่วนนี้ ไม่ใช่ความเห็นของลูกค้าจริง</p><?php endif ?>
         </div>
         <ul class="mt-10 grid gap-5 lg:mt-14 lg:grid-cols-3 lg:gap-8">
             <?php foreach ($shop['reviews'] as $review): $rating = number_format($review['rating'], 1) ?>
-                <li>
+                <li data-reveal>
                     <figure class="flex h-full flex-col rounded-card bg-bg-surface p-6 lg:p-8">
                         <p class="flex items-center gap-2">
                             <span class="sr-only">ให้ <?= e($rating) ?> จาก 5 ดาว</span>

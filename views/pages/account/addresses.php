@@ -68,7 +68,7 @@ $atLimit = count($addresses) >= AddressRepository::MAX_PER_USER;
                                         </form>
                                     <?php endif ?>
                                     <a href="/addresses?edit=<?= $address['id'] ?>#address-form" class="link inline-flex min-h-11 items-center">แก้ไข</a>
-                                    <form action="/addresses" method="post" class="ml-auto">
+                                    <form action="/addresses" method="post" data-confirm-title="ลบที่อยู่จัดส่ง?" data-confirm-body="ลบที่อยู่ “<?= e($address['label'] !== '' ? $address['label'] : $address['recipient']) ?>” ออกจากสมุดที่อยู่ของคุณ" data-confirm-ok="ยืนยันลบที่อยู่" class="ml-auto">
                                         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="address_id" value="<?= $address['id'] ?>">

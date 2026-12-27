@@ -54,7 +54,7 @@ $summary = $keyword !== '' ? "พบ $count เมนูสำหรับ “{$
 
         <?php if ($items): ?>
             <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:mt-8 lg:grid-cols-4">
-                <?php foreach ($items as $item) view('partials/menu/food-card', ['item' => $item, 'level' => 'h2', 'sizes' => '(min-width: 90rem) 302px, (min-width: 64rem) 22vw, (min-width: 48rem) 30vw, 45vw']) ?>
+                <?php foreach ($items as $item) view('partials/menu/food-card', ['item' => $item, 'level' => 'h2', 'reveal' => true, 'sizes' => '(min-width: 90rem) 302px, (min-width: 64rem) 22vw, (min-width: 48rem) 30vw, 45vw']) ?>
             </ul>
         <?php else: ?>
             <?php view('partials/ui/state', ['icon' => 'search', 'heading' => 'ไม่พบเมนูที่คุณค้นหา', 'body' => 'ลองค้นหาด้วยชื่ออาหารอื่น หรือเลือกดูเมนูทั้งหมด', 'actionLabel' => 'ดูเมนูทั้งหมด', 'actionUrl' => '/menu']) ?>

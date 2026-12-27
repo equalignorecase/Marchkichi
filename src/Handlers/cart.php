@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 $menu = new MenuRepository(Database::connection());
-$items = $menu->findMany(array_keys(Cart::quantities()));
+$itemIds = Cart::itemIds();
+$items = $menu->findMany($itemIds);
 $lines = Cart::lines($items);
 $subtotal = Cart::subtotal($items);
 $deliveryFee = delivery_fee($subtotal);
@@ -14,6 +15,6 @@ render('cart', [
     'subtotal' => $subtotal,
     'deliveryFee' => $deliveryFee,
     'total' => $subtotal + $deliveryFee,
-    'sides' => $lines ? $menu->sides(array_keys(Cart::quantities())) : [],
+    'sides' => $lines ? $menu->sides($itemIds) : [],
     'hasSoldOut' => Cart::hasSoldOut($lines),
 ]);

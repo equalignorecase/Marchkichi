@@ -9,8 +9,10 @@ require "$root/src/Core/Cart.php";
 require "$root/src/Core/Auth.php";
 require "$root/src/Core/DishImage.php";
 require "$root/src/Repositories/MenuRepository.php";
+require "$root/src/Repositories/ToppingRepository.php";
 require "$root/src/Repositories/AddressRepository.php";
 require "$root/src/Repositories/OrderRepository.php";
+require "$root/src/Repositories/UserRepository.php";
 require "$root/src/Repositories/AdminStatsRepository.php";
 
 ini_set('display_errors', '0');
@@ -53,6 +55,22 @@ try {
     } elseif (preg_match('#^/admin/menu/(\d+)/edit$#D', $path, $match) === 1 && in_array($method, ['GET', 'HEAD', 'POST'], true)) {
         $menuId = (int) $match[1];
         require "$root/src/Handlers/Admin/menu-form.php";
+    } elseif ($path === '/admin/toppings' && in_array($method, ['GET', 'HEAD', 'POST'], true)) {
+        require "$root/src/Handlers/Admin/toppings.php";
+    } elseif ($path === '/admin/toppings/new' && in_array($method, ['GET', 'HEAD', 'POST'], true)) {
+        $toppingId = null;
+        require "$root/src/Handlers/Admin/topping-form.php";
+    } elseif (preg_match('#^/admin/toppings/([a-z0-9-]+)/edit$#D', $path, $match) === 1 && in_array($method, ['GET', 'HEAD', 'POST'], true)) {
+        $toppingId = $match[1];
+        require "$root/src/Handlers/Admin/topping-form.php";
+    } elseif ($path === '/admin/users' && in_array($method, ['GET', 'HEAD', 'POST'], true)) {
+        require "$root/src/Handlers/Admin/users.php";
+    } elseif ($path === '/admin/users/new' && in_array($method, ['GET', 'HEAD', 'POST'], true)) {
+        $editUserId = null;
+        require "$root/src/Handlers/Admin/user-form.php";
+    } elseif (preg_match('#^/admin/users/(\d+)/edit$#D', $path, $match) === 1 && in_array($method, ['GET', 'HEAD', 'POST'], true)) {
+        $editUserId = (int) $match[1];
+        require "$root/src/Handlers/Admin/user-form.php";
     } elseif ($path === '/cart/update' && $method === 'POST') {
         require "$root/src/Handlers/cart-update.php";
     } elseif ($path === '/logout' && $method === 'POST') {
@@ -71,7 +89,7 @@ try {
         render('message', ['heading' => 'ไม่รองรับคำขอนี้', 'body' => 'กรุณากลับไปหน้าแรกแล้วลองอีกครั้ง'], 405);
     } elseif ($path === '/') {
         $menu = new MenuRepository(Database::connection());
-        $cartItems = $menu->findMany(array_keys(Cart::quantities()));
+        $cartItems = $menu->findMany(Cart::itemIds());
         render('home', [
             'title' => 'Marchkichi | รสชาติญี่ปุ่นที่คุณคิดถึง',
             'active' => 'home',

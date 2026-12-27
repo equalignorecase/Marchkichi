@@ -121,15 +121,11 @@
             <?php endif ?>
 
             <?php if ($state !== 'delivered' && $state !== 'cancelled'): ?>
-                <details class="mt-6 border-t border-border-default pt-5">
-                    <summary class="link inline-flex min-h-11 cursor-pointer items-center text-small text-status-error">ยกเลิกออเดอร์นี้</summary>
-                    <p class="mt-2 text-small text-text-secondary-strong">เมื่อยกเลิกแล้วจะไม่สามารถเปลี่ยนกลับได้</p>
-                    <form action="/admin/orders/<?= e($order['reference']) ?>" method="post" class="mt-3">
-                        <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-                        <input type="hidden" name="action" value="cancel">
-                        <button type="submit" class="btn btn-outline w-full border-status-error text-status-error hover:bg-status-error hover:text-text-on-brand">ยืนยันยกเลิกออเดอร์</button>
-                    </form>
-                </details>
+                <form action="/admin/orders/<?= e($order['reference']) ?>" method="post" data-confirm-title="ยกเลิกออเดอร์ <?= e($order['reference']) ?>?" data-confirm-body="เมื่อยกเลิกแล้วจะไม่สามารถเปลี่ยนกลับเป็นสถานะเดิมได้" data-confirm-ok="ยืนยันยกเลิกออเดอร์" class="mt-6 border-t border-border-default pt-5">
+                    <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                    <input type="hidden" name="action" value="cancel">
+                    <button type="submit" class="btn btn-outline w-full border-status-error text-status-error hover:bg-status-error hover:text-text-on-brand">ยกเลิกออเดอร์นี้</button>
+                </form>
             <?php endif ?>
         </aside>
     </div>

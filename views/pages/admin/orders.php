@@ -35,7 +35,7 @@ $tabUrl = static function (string $status) use ($keyword): string {
     <?php endforeach ?>
 </nav>
 
-<div class="mt-6 rounded-card border border-border-default bg-bg-surface">
+<div class="mt-6 overflow-hidden rounded-card border border-border-default bg-bg-surface">
     <?php if (!$orders): ?>
         <div class="p-10 text-center">
             <p class="font-semibold">ไม่พบออเดอร์ตามเงื่อนไขนี้</p>
@@ -44,28 +44,48 @@ $tabUrl = static function (string $status) use ($keyword): string {
             <?php endif ?>
         </div>
     <?php else: ?>
-        <ul class="divide-y divide-border-default">
-            <?php foreach ($orders as $order):
-                $dishes = implode(', ', array_map(static fn (array $line): string => $line['item']['name_th'] . ' × ' . $line['quantity'], $order['lines']));
-            ?>
-                <li class="flex flex-col gap-4 p-5 transition-colors hover:bg-bg-subtle/50 md:flex-row md:items-center md:justify-between">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <a href="/admin/orders/<?= e($order['reference']) ?>" class="link font-latin text-lead font-bold"><?= e($order['reference']) ?></a>
-                            <?php view('partials/admin/order-badge', ['order' => $order]) ?>
-                            <span class="text-small text-text-secondary-strong"><?= e(OrderRepository::PAYMENT_METHODS[$order['payment_method']] ?? $order['payment_method']) ?> · <?= e($order['payment_label']) ?></span>
-                        </div>
-                        <p class="mt-1.5 truncate"><?= e($dishes) ?></p>
-                        <p class="mt-1 text-small text-text-secondary-strong">
-                            <?= e($order['recipient']) ?> (<span class="tabular-nums"><?= e($order['phone']) ?></span>) · <?= e(thai_datetime($order['placed'])) ?>
-                        </p>
-                    </div>
-                    <div class="flex items-center justify-between gap-4 border-t border-border-default pt-3 md:justify-end md:border-0 md:pt-0">
-                        <p class="text-h3 font-bold tabular-nums"><?= e(baht($order['total'])) ?></p>
-                        <a href="/admin/orders/<?= e($order['reference']) ?>" class="btn btn-outline h-10 px-4 text-small">ดู / อัปเดต</a>
-                    </div>
-                </li>
-            <?php endforeach ?>
-        </ul>
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left text-small">
+                <thead class="border-b border-border-default bg-bg-subtle/60 text-text-secondary-strong">
+                    <tr>
+                        <th scope="col" class="px-5 py-3.5 font-semibold whitespace-nowrap">ออเดอร์</th>
+                        <th scope="col" class="px-4 py-3.5 font-semibold">ลูกค้า / รายการอาหาร</th>
+                        <th scope="col" class="px-4 py-3.5 font-semibold whitespace-nowrap">การชำระเงิน</th>
+                        <th scope="col" class="px-4 py-3.5 font-semibold whitespace-nowrap">สถานะ</th>
+                        <th scope="col" class="px-4 py-3.5 text-right font-semibold whitespace-nowrap">ยอดรวม</th>
+                        <th scope="col" class="px-5 py-3.5 text-right font-semibold whitespace-nowrap">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border-default">
+                    <?php foreach ($orders as $order):
+                        $dishes = implode(', ', array_map(static fn (array $line): string => $line['item']['name_th'] . ' × ' . $line['quantity'], $order['lines']));
+                    ?>
+                        <tr class="transition-colors hover:bg-bg-subtle/40">
+                            <td class="px-5 py-4 align-middle whitespace-nowrap">
+                                <a href="/admin/orders/<?= e($order['reference']) ?>" class="link font-latin text-body font-bold"><?= e($order['reference']) ?></a>
+                                <p class="text-text-secondary-strong"><?= e(thai_datetime($order['placed'])) ?></p>
+                            </td>
+                            <td class="max-w-xs px-4 py-4 align-middle">
+                                <p class="font-semibold"><?= e($order['recipient']) ?> <span class="font-normal tabular-nums text-text-secondary-strong">(<?= e($order['phone']) ?>)</span></p>
+                                <p class="truncate text-text-secondary-strong" title="<?= e($dishes) ?>"><?= e($dishes) ?></p>
+                            </td>
+                            <td class="px-4 py-4 align-middle whitespace-nowrap">
+                                <p><?= e(OrderRepository::PAYMENT_METHODS[$order['payment_method']] ?? $order['payment_method']) ?></p>
+                                <p class="text-text-secondary-strong"><?= e($order['payment_label']) ?></p>
+                            </td>
+                            <td class="px-4 py-4 align-middle whitespace-nowrap">
+                                <?php view('partials/admin/order-badge', ['order' => $order]) ?>
+                            </td>
+                            <td class="px-4 py-4 text-right align-middle whitespace-nowrap text-body font-bold tabular-nums">
+                                <?= e(baht($order['total'])) ?>
+                            </td>
+                            <td class="px-5 py-4 text-right align-middle whitespace-nowrap">
+                                <a href="/admin/orders/<?= e($order['reference']) ?>" class="btn btn-outline h-9 px-3.5 text-small">ดู / อัปเดต</a>
+                            </td>
+                        </tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
     <?php endif ?>
 </div>

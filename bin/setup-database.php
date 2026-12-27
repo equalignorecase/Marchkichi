@@ -56,7 +56,7 @@ foreach (['localhost', '127.0.0.1'] as $from) {
     $pdo->exec("CREATE USER IF NOT EXISTS '$user'@'$from'");
     $pdo->exec("ALTER USER '$user'@'$from' IDENTIFIED BY " . $pdo->quote($password));
     $pdo->exec("GRANT SELECT ON `$database`.* TO '$user'@'$from'");
-    $pdo->exec("GRANT INSERT, UPDATE (name, phone, password_hash) ON `$database`.users TO '$user'@'$from'");
+    $pdo->exec("GRANT INSERT, UPDATE (name, email, phone, role, password_hash), DELETE ON `$database`.users TO '$user'@'$from'");
     $pdo->exec("GRANT INSERT, UPDATE, DELETE ON `$database`.user_addresses TO '$user'@'$from'");
     $pdo->exec("GRANT INSERT, UPDATE, DELETE ON `$database`.menu_items TO '$user'@'$from'");
     $pdo->exec("GRANT INSERT, DELETE ON `$database`.login_attempts TO '$user'@'$from'");

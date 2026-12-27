@@ -23,5 +23,6 @@ $bare ??= false;
     <?php if (!$bare) view('partials/layout/footer') ?>
 
     <?php view('partials/ui/toast') ?>
+    <?php view('partials/ui/confirm-modal') ?>
 </body>
 </html>

@@ -4,6 +4,8 @@ $nav = [
     'dashboard' => ['/admin', 'house', 'ภาพรวมร้าน'],
     'orders' => ['/admin/orders', 'receipt-text', 'จัดการออเดอร์'],
     'menu' => ['/admin/menu', 'utensils', 'จัดการเมนูอาหาร'],
+    'toppings' => ['/admin/toppings', 'plus', 'จัดการ Topping'],
+    'users' => ['/admin/users', 'user', 'จัดการผู้ใช้'],
 ];
 ?>
 <aside class="border-b border-border-default bg-bg-surface lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
