@@ -531,6 +531,133 @@ function startSlides(area) {
 const slideArea = document.querySelector('[data-slides]');
 if (slideArea) startSlides(slideArea);
 
+// Recommended dishes on the home page: the row moves one dish to the right every 3.5 seconds and never ends.
+// Dishes that have left the row on one side are placed at the other side, so there are no copies of them.
+// It waits while the customer points at it, touches it or uses the keyboard in it.
+function startCarousel(area) {
+  const track = area.querySelector('[data-carousel-track]');
+  const cards = [...track.children];
+  const controls = area.querySelector('[data-carousel-controls]');
+  const toggle = controls.querySelector('[data-slide-toggle]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let playing = !calm.matches;
+  let inView = false;
+  let looping = false;
+  let touching = false;
+  let step = 0; // Width of one dish and the space after it.
+  let position = 0; // Number of the dish at the left edge.
+  let timer;
+  let settleTimer;
+
+  // Puts each dish at the copy of its place that is nearest to the visible part.
+  // One dish more than is visible stays on the left, ready for a swipe back.
+  function place(scroll) {
+    const round = step * cards.length;
+    cards.forEach((card, index) => {
+      const turns = Math.max(0, Math.ceil((scroll - (index + 2) * step - 1) / round));
+      card.style.left = turns ? `${turns * round}px` : '';
+    });
+  }
+
+  function jump(index) {
+    position = index;
+    place(index * step);
+    track.scrollTo({ left: index * step, behavior: 'instant' });
+  }
+
+  // Between rests the row stays in its second round, so there is always a full round of dishes on the left.
+  const settled = (index) => (index % cards.length) + cards.length;
+
+  function measure() {
+    const gap = parseFloat(getComputedStyle(track).columnGap);
+    const width = cards[0]?.getBoundingClientRect().width ?? 0;
+    const visible = Math.round((track.clientWidth + gap) / (width + gap));
+    step = width + gap;
+    looping = cards.length >= visible + 2;
+    controls.hidden = !looping;
+    if (looping) {
+      jump(settled(position));
+    } else {
+      position = 0;
+      cards.forEach((card) => { card.style.left = ''; });
+    }
+    schedule();
+  }
+
+  function move(by) {
+    if (!looping) return;
+    jump(settled(position));
+    position += by;
+    track.scrollTo({ left: position * step, behavior: calm.matches ? 'instant' : 'smooth' });
+  }
+
+  // Touch screens keep :hover and focus on the last tapped button, so those only count for a mouse and a keyboard.
+  const inUse = () => touching || (matchMedia('(hover: hover)').matches && track.matches(':hover')) || track.querySelector(':focus-visible') !== null;
+
+  // After a swipe, continue from the dish where it stopped.
+  function settle() {
+    if (touching) return;
+    position = Math.round(track.scrollLeft / step);
+    if (position !== settled(position)) jump(settled(position));
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing || !looping || !inView || document.hidden) return;
+    timer = setTimeout(() => {
+      if (!inUse()) move(1);
+      schedule();
+    }, 3500);
+  }
+
+  function setPlaying(on) {
+    playing = on;
+    toggle.setAttribute('aria-label', on ? 'หยุดเลื่อนเมนู' : 'เลื่อนเมนูต่อ');
+    for (const [name, visible] of [['pause', on], ['play', !on]]) {
+      const part = toggle.querySelector(`[data-${name}]`);
+      part.hidden = !visible;
+      part.classList.toggle('contents', visible);
+    }
+    schedule();
+  }
+
+  track.addEventListener('scroll', () => {
+    if (!looping) return;
+    place(track.scrollLeft);
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settle, 150);
+  }, { passive: true });
+  for (const [name, on] of [['touchstart', true], ['touchend', false], ['touchcancel', false]]) {
+    track.addEventListener(name, () => {
+      touching = on;
+      schedule();
+    }, { passive: true });
+  }
+  for (const name of ['pointerleave', 'focusout']) track.addEventListener(name, schedule);
+  toggle.addEventListener('click', () => setPlaying(!playing));
+  controls.querySelectorAll('[data-carousel-step]').forEach((button) => button.addEventListener('click', () => {
+    move(Number(button.dataset.carouselStep));
+    schedule();
+  }));
+  document.addEventListener('visibilitychange', schedule);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    // Dishes outside the row must be loaded before they slide in.
+    if (inView) track.querySelectorAll('img').forEach((image) => { image.loading = 'eager'; });
+    schedule();
+  }, { rootMargin: '100px 0px' }).observe(area);
+  let width = 0;
+  new ResizeObserver(() => {
+    if (track.clientWidth === width) return;
+    width = track.clientWidth;
+    measure();
+  }).observe(track);
+
+  setPlaying(playing);
+}
+const carousel = document.querySelector('[data-carousel]');
+if (carousel) startCarousel(carousel);
+
 // Checkout page: fill delivery fields from a saved address without reloading.
 const savedAddressLinks = [...document.querySelectorAll('[data-saved-address]')];
 savedAddressLinks.forEach((link) => {

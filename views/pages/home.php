@@ -87,9 +87,20 @@ $sampleNote = $shop['is_sample'] ? 'ข้อมูลตัวอย่าง' 
             <h2 id="recommended-title" class="text-h2 lg:text-h1">เมนูแนะนำ</h2>
             <a href="/menu" class="link inline-flex min-h-11 items-center gap-2">ดูเมนูทั้งหมด<?= icon('arrow-right') ?></a>
         </div>
-        <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:mt-8 lg:grid-cols-4 lg:gap-x-8">
-            <?php foreach ($recommended as $item) view('partials/menu/food-card', ['item' => $item, 'plain' => true, 'reveal' => true, 'sizes' => '(min-width: 90rem) 296px, (min-width: 64rem) 21vw, 45vw']) ?>
-        </ul>
+        <?php // A row that scrolls sideways. app.js moves it one dish at a time and joins its end to its start. ?>
+        <div data-carousel data-reveal>
+            <ul data-carousel-track class="carousel mt-4 lg:mt-6">
+                <?php foreach ($recommended as $item) view('partials/menu/food-card', ['item' => $item, 'plain' => true, 'sizes' => '(min-width: 90rem) 296px, (min-width: 64rem) 21vw, 45vw']) ?>
+            </ul>
+            <div data-carousel-controls role="group" aria-label="เลื่อนเมนูแนะนำ" hidden class="mt-4 flex items-center justify-center gap-1 [&[hidden]]:hidden">
+                <button type="button" data-carousel-step="-1" aria-label="เมนูก่อนหน้า" class="btn btn-icon"><?= icon('chevron-down', 'size-5 rotate-90') ?></button>
+                <button type="button" data-slide-toggle aria-label="หยุดเลื่อนเมนู" class="btn btn-icon">
+                    <span data-pause class="contents"><?= icon('pause', 'size-4') ?></span>
+                    <span data-play hidden><?= icon('play', 'size-4') ?></span>
+                </button>
+                <button type="button" data-carousel-step="1" aria-label="เมนูถัดไป" class="btn btn-icon"><?= icon('chevron-down', 'size-5 -rotate-90') ?></button>
+            </div>
+        </div>
     </div>
 </section>
 

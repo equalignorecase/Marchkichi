@@ -32,11 +32,12 @@ final class MenuRepository
         )->fetchAll();
     }
 
-    /** @return list<array<string, mixed>> */
+    /** @return list<array<string, mixed>> Recommended dishes first, then popular ones until there are eight. */
     public function recommended(): array
     {
         return $this->pdo->query(
-            'SELECT * FROM menu_items WHERE recommended_order IS NOT NULL ORDER BY recommended_order LIMIT 4'
+            'SELECT * FROM menu_items WHERE recommended_order IS NOT NULL OR popular_order IS NOT NULL
+             ORDER BY recommended_order IS NULL, recommended_order, popular_order, id LIMIT 8'
         )->fetchAll();
     }
 

@@ -173,6 +173,13 @@
   .hero-dot { @apply flex h-11 w-7 items-center justify-center rounded-standard; }
   .hero-dot::before { content: ""; @apply h-0.5 w-5 bg-current opacity-45 transition-opacity; }
   .hero-dot:hover::before, .hero-dot[aria-current="true"]::before { @apply opacity-100; }
+  /* Two dishes side by side, four from 64rem. The padding leaves room for focus rings, which the scrolling box cuts off. */
+  .carousel { --gap: 1rem; --shown: 2;
+    @apply -mx-2 grid snap-x snap-mandatory scroll-px-2 grid-flow-col overflow-x-auto overscroll-x-contain p-2;
+    grid-auto-columns: calc((100% - var(--gap) * (var(--shown) - 1)) / var(--shown)); column-gap: var(--gap); scrollbar-width: none; }
+  .carousel > * { @apply snap-start; }
+  @media (width >= 48rem) { .carousel { --gap: 1.5rem; } }
+  @media (width >= 64rem) { .carousel { --gap: 2rem; --shown: 4; } }
   .btn { @apply inline-flex h-12 items-center justify-center gap-2 rounded-standard border border-transparent px-6 text-body whitespace-nowrap transition-colors; }
   .btn-primary { @apply bg-brand-primary text-text-on-brand hover:bg-brand-primary-hover active:bg-brand-primary-pressed; }
   /* The main button on red, where the red one would not show. */

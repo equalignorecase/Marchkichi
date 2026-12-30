@@ -55,7 +55,7 @@
 
             <div class="grid gap-6 border-t border-border-default pt-6 md:grid-cols-2">
                 <?php
-                view('partials/ui/field', ['id' => 'recommended_order', 'label' => 'ลำดับเมนูแนะนำ (เว้นว่างถ้าไม่แสดง)', 'type' => 'text', 'inputmode' => 'numeric', 'autocomplete' => 'off', 'maxlength' => 10, 'required' => false, 'value' => $values['recommended_order'], 'error' => $errors['recommended_order'] ?? null, 'hint' => 'ใส่เลข 1–4 เพื่อแสดงในส่วนเมนูแนะนำหน้าแรก']);
+                view('partials/ui/field', ['id' => 'recommended_order', 'label' => 'ลำดับเมนูแนะนำ (เว้นว่างถ้าไม่แสดง)', 'type' => 'text', 'inputmode' => 'numeric', 'autocomplete' => 'off', 'maxlength' => 10, 'required' => false, 'value' => $values['recommended_order'], 'error' => $errors['recommended_order'] ?? null, 'hint' => 'เลขน้อยแสดงก่อน หน้าแรกแสดงสูงสุด 8 เมนู ถ้าไม่ครบจะเติมจากเมนูยอดนิยม']);
                 view('partials/ui/field', ['id' => 'popular_order', 'label' => 'ลำดับเมนูยอดนิยม (เว้นว่างถ้าไม่แสดง)', 'type' => 'text', 'inputmode' => 'numeric', 'autocomplete' => 'off', 'maxlength' => 10, 'required' => false, 'value' => $values['popular_order'], 'error' => $errors['popular_order'] ?? null]);
                 ?>
             </div>
